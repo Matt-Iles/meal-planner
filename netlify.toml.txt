@@ -1,7 +1,0 @@
-[build]
-  publish = "build"
-  command = "npm run build"
-  node_version = "16.x"
-
-[build.environment]
-  NODE_ENV = "production"
