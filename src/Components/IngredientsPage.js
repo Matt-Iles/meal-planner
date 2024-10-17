@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../firebase';
-import { collection, getDocs, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, setDoc, addDoc, deleteDoc, doc } from 'firebase/firestore';
 
 const IngredientsPage = () => {
   const [ingredients, setIngredients] = useState([]);
@@ -36,20 +36,44 @@ const IngredientsPage = () => {
     setIngredients(ingredients.filter(ingredient => ingredient.id !== id));
   };
 
+  const editIngredient = async (id, newName) => {
+    const ingredientDocRef = doc(db, 'ingredients', id);
+    await setDoc(ingredientDocRef, { name: newName }, { merge: true });
+    
+    // Fetch updated ingredients
+    const ingredientsSnapshot = await getDocs(collection(db, 'ingredients'));
+    const updatedIngredients = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    setIngredients(updatedIngredients);
+  };
+
+  const handleEditChange = (e, id) => {
+    const updatedIngredients = ingredients.map(ingredient => 
+      ingredient.id === id ? { ...ingredient, name: e.target.value } : ingredient
+    );
+    setIngredients(updatedIngredients);
+    
+    // Automatically save the change to Firestore
+    editIngredient(id, e.target.value);
+  };
+
   return (
     <div>
-      <h1>Ingredients</h1>
+      <h1>Default Shopping List</h1>
       <input 
         type="text" 
         value={newIngredient} 
         onChange={(e) => setNewIngredient(e.target.value)} 
-        placeholder="Add new ingredient" 
+        placeholder="Add new item" 
       />
-      <button onClick={addIngredient}>Add Ingredient</button>
+      <button onClick={addIngredient}>Add Item</button>
       <ul>
         {ingredients.map(ingredient => (
           <li key={ingredient.id}>
-            {ingredient.name} <button onClick={() => removeIngredient(ingredient.id)}>Delete</button>
+            <input 
+              value={ingredient.name} 
+              onChange={(e) => handleEditChange(e, ingredient.id)} 
+            />
+            <button onClick={() => removeIngredient(ingredient.id)}>Delete</button>
           </li>
         ))}
       </ul>
