@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import './Header.css'; // Create a CSS file for styling
+import '../css/Header.css'; // Create a CSS file for styling
 
 const Header = () => {
   return (

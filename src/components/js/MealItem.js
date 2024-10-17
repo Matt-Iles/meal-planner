@@ -1,5 +1,5 @@
 import React from 'react';
-import './MealItem.css';
+import '../css/MealItem.css';
 
 const MealItem = ({ day, meal, onRedo, checkboxId }) => {
   return (

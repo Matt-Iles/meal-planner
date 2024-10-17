@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import MealItem from './MealItem';
-import { db } from '../firebase'; // Ensure correct Firebase config
+import { db } from '../../firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import './MealList.css'; // CSS for styling
+import '../css/MealList.css';
 
 const MealList = () => {
   const [meals, setMeals] = useState(Array(7).fill(null)); // Initialize with 7 nulls (one for each day)

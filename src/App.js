@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
-import Header from './components/Header.js';
-import MealList from './components/MealList';
-import IngredientsPage from './components/IngredientsPage';
-import MealsPage from './components/MealsPage'; // Create this component
-import ShoppingListPage from './components/ShoppingListPage'; // Create this component
+import Header from './components/js/Header';
+import MealList from './components/js/MealList';
+import IngredientsPage from './components/js/IngredientsPage';
+import MealsPage from './components/js/MealsPage'; // Create this component
+import ShoppingListPage from './components/js/ShoppingListPage'; // Create this component
 
 import './App.css';
 

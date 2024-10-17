@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { db } from '../firebase';
+import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import '../css/IngredientsPage.css'; // Create a CSS file for styling
 
 const IngredientsPage = () => {
   const [ingredients, setIngredients] = useState([]);
