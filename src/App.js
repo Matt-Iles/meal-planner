@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'; // Import useCallback
+import React, { useState, useEffect, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Header from './components/js/Header';
@@ -32,6 +32,22 @@ const App = () => {
     'Thursday',
   ];
 
+  const generatePlan = useCallback((mealList = availableMeals) => {
+    if (mealList.length === 0) {
+      console.warn('No meals available to generate a plan.');
+      return;
+    }
+    const randomMeals = [];
+    const mealsCopy = [...mealList];
+    for (let i = 0; i < daysOfWeek.length; i++) {
+      if (mealsCopy.length === 0) break;
+      const randomIndex = Math.floor(Math.random() * mealsCopy.length);
+      randomMeals.push(mealsCopy.splice(randomIndex, 1)[0]);
+    }
+
+    setMeals(randomMeals);
+  }, [availableMeals, daysOfWeek.length]);
+
   const fetchMeals = useCallback(async () => {
     try {
       const mealsCollection = collection(db, 'meals');
@@ -40,11 +56,11 @@ const App = () => {
       const fetchedMeals = mealsSnapshot.docs.map(doc => doc.data().meal);
       setAvailableMeals(fetchedMeals);
 
-      generatePlan(fetchedMeals); // Generate the initial plan
+      generatePlan(fetchedMeals); // Now it's defined
     } catch (error) {
       console.error('Error fetching meals from Firebase:', error);
     }
-  }, []);
+  }, [generatePlan]);
 
   useEffect(() => {
     fetchMeals();
@@ -65,7 +81,7 @@ const App = () => {
     } catch (error) {
       console.error('Error fetching ingredients:', error);
     }
-  }, []);
+  }, [setIngredients]);
 
   useEffect(() => {
     fetchIngredients();
@@ -97,22 +113,6 @@ const App = () => {
       console.error('Error redoing meal:', error);
     }
   };
-
-  const generatePlan = useCallback((mealList = availableMeals) => {
-    if (mealList.length === 0) {
-      console.warn('No meals available to generate a plan.');
-      return;
-    }
-    const randomMeals = [];
-    const mealsCopy = [...mealList];
-    for (let i = 0; i < daysOfWeek.length; i++) {
-      if (mealsCopy.length === 0) break;
-      const randomIndex = Math.floor(Math.random() * mealsCopy.length);
-      randomMeals.push(mealsCopy.splice(randomIndex, 1)[0]);
-    }
-
-    setMeals(randomMeals);
-  }, [availableMeals]);
 
   return (
     <Router>
