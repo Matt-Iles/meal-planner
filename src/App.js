@@ -15,14 +15,12 @@ import {
   collection,
   getDocs,
   setDoc,
-  addDoc,
   doc,
-  getDoc,
 } from 'firebase/firestore';
 
 const App = () => {
   const [meals, setMeals] = useState(Array(7).fill(null)); // Initialize with 7 nulls for each day
-  const [ingredients, setIngredients] = useState([]);
+  const [setIngredients] = useState([]);
   const [availableMeals, setAvailableMeals] = useState([]); // List of all available meals from Firebase
 
   const daysOfWeek = [
@@ -123,8 +121,6 @@ const App = () => {
       console.warn('No meals available to generate a plan.');
       return;
     }
-    
-    
     const randomMeals = [];
     const mealsCopy = [...mealList]; // Make a copy of the available meals
     // Loop through each day of the week

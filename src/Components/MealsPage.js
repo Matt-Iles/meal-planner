@@ -47,17 +47,22 @@ const MealsPage = () => {
   const editMeal = async (id, newName) => {
     const mealDocRef = doc(db, 'meals', id);
     await setDoc(mealDocRef, { meal: newName }, { merge: true });
-    
+
+    // Fetch the updated meal list after editing
     const mealsSnapshot = await getDocs(collection(db, 'meals'));
     const updatedMeals = mealsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     setMeals(updatedMeals);
   };
 
   const handleMealEditChange = (e, id) => {
+    const newName = e.target.value;
     const updatedMeals = meals.map(meal => 
-      meal.id === id ? { ...meal, meal: e.target.value } : meal
+      meal.id === id ? { ...meal, meal: newName } : meal
     );
     setMeals(updatedMeals);
+
+    // Automatically save the change
+    editMeal(id, newName);
   };
 
   // Add ingredient to a specific meal
@@ -126,7 +131,6 @@ const MealsPage = () => {
               value={meal.meal} 
               onChange={(e) => handleMealEditChange(e, meal.id)} 
             />
-            <button onClick={() => editMeal(meal.id, meal.meal)}>Save</button>
             <button onClick={() => removeMeal(meal.id)}>Delete</button>
             
             <div>
