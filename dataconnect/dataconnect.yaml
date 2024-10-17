@@ -1,0 +1,12 @@
+specVersion: "v1beta"
+serviceId: "meal-planner"
+location: "us-central1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "fdcdb"
+      cloudSql:
+        instanceId: "meal-planner-fdc"
+      # schemaValidation: "COMPATIBLE"
+connectorDirs: ["./connector"]
