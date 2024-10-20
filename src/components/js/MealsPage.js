@@ -5,9 +5,9 @@ import { collection, getDocs, setDoc, addDoc, deleteDoc, doc, getDoc } from 'fir
 const MealsPage = () => {
   const [meals, setMeals] = useState([]);
   const [newMeal, setNewMeal] = useState('');
-  const [newIngredients, setNewIngredients] = useState({}); // Object to store ingredient inputs for each meal
+  const [newIngredients, setNewIngredients] = useState({}); // To track ingredients for each meal
 
-  // Fetch meals from Firestore on component mount
+  // Fetch meals only once on component mount
   useEffect(() => {
     const fetchMeals = async () => {
       try {
@@ -23,95 +23,86 @@ const MealsPage = () => {
     fetchMeals();
   }, []);
 
-  // Add a new meal to Firestore
+  // Add a new meal to Firestore and update local state
   const addMeal = async () => {
     if (newMeal) {
-      await addDoc(collection(db, 'meals'), { meal: newMeal, ingredients: [] });
-      setNewMeal('');
-
-      // Fetch the updated meal list after adding
-      const mealsSnapshot = await getDocs(collection(db, 'meals'));
-      const updatedMeals = mealsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setMeals(updatedMeals);
+      try {
+        const docRef = await addDoc(collection(db, 'meals'), { meal: newMeal, ingredients: [] });
+        setMeals([...meals, { id: docRef.id, meal: newMeal, ingredients: [] }]);
+        setNewMeal(''); // Clear the input after adding
+      } catch (error) {
+        console.error('Error adding meal:', error);
+      }
     }
   };
 
-  // Remove a meal from Firestore
+  // Remove a meal from Firestore and update local state
   const removeMeal = async (id) => {
-    await deleteDoc(doc(db, 'meals', id));
-
-    // Update local state by removing the deleted meal
-    setMeals(meals.filter(meal => meal.id !== id));
+    try {
+      await deleteDoc(doc(db, 'meals', id));
+      setMeals(meals.filter(meal => meal.id !== id)); // Update local state without re-fetching all meals
+    } catch (error) {
+      console.error('Error removing meal:', error);
+    }
   };
 
+  // Edit a meal's name and update local state without re-fetching all meals
   const editMeal = async (id, newName) => {
-    const mealDocRef = doc(db, 'meals', id);
-    await setDoc(mealDocRef, { meal: newName }, { merge: true });
-
-    // Fetch the updated meal list after editing
-    const mealsSnapshot = await getDocs(collection(db, 'meals'));
-    const updatedMeals = mealsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    setMeals(updatedMeals);
+    try {
+      await setDoc(doc(db, 'meals', id), { meal: newName }, { merge: true });
+      setMeals(meals.map(meal => meal.id === id ? { ...meal, meal: newName } : meal));
+    } catch (error) {
+      console.error('Error editing meal:', error);
+    }
   };
 
+  // Handle meal name changes
   const handleMealEditChange = (e, id) => {
     const newName = e.target.value;
-    const updatedMeals = meals.map(meal => 
-      meal.id === id ? { ...meal, meal: newName } : meal
-    );
+    const updatedMeals = meals.map(meal => meal.id === id ? { ...meal, meal: newName } : meal);
     setMeals(updatedMeals);
-
-    // Automatically save the change
-    editMeal(id, newName);
   };
 
-  // Add ingredient to a specific meal
+  // Add an ingredient to a meal and update local state
   const addIngredientToMeal = async (mealId) => {
-    const ingredient = newIngredients[mealId]; // Get the specific ingredient for the meal
+    const ingredient = newIngredients[mealId];
 
     if (ingredient) {
-      const mealDocRef = doc(db, 'meals', mealId);
+      try {
+        const mealDocRef = doc(db, 'meals', mealId);
+        const mealSnapshot = await getDoc(mealDocRef);
+        const currentIngredients = mealSnapshot.data().ingredients || [];
 
-      // Fetch the current ingredients for the meal
+        const updatedIngredients = [...currentIngredients, ingredient];
+        await setDoc(mealDocRef, { ingredients: updatedIngredients }, { merge: true });
+
+        setMeals(meals.map(meal => meal.id === mealId ? { ...meal, ingredients: updatedIngredients } : meal));
+        setNewIngredients(prev => ({ ...prev, [mealId]: '' })); // Clear input after adding
+      } catch (error) {
+        console.error('Error adding ingredient:', error);
+      }
+    }
+  };
+
+  // Handle ingredient input change for each meal
+  const handleIngredientChange = (mealId, value) => {
+    setNewIngredients(prev => ({ ...prev, [mealId]: value }));
+  };
+
+  // Remove an ingredient from a meal and update local state
+  const removeIngredientFromMeal = async (mealId, ingredientToRemove) => {
+    try {
+      const mealDocRef = doc(db, 'meals', mealId);
       const mealSnapshot = await getDoc(mealDocRef);
       const currentIngredients = mealSnapshot.data().ingredients || [];
 
-      // Add new ingredient to the meal's ingredients array
-      await setDoc(mealDocRef, { ingredients: [...currentIngredients, ingredient] }, { merge: true });
+      const updatedIngredients = currentIngredients.filter(ingredient => ingredient !== ingredientToRemove);
+      await setDoc(mealDocRef, { ingredients: updatedIngredients }, { merge: true });
 
-      // Clear the input field for this meal
-      setNewIngredients(prevState => ({ ...prevState, [mealId]: '' }));
-
-      // Fetch the updated meal list after adding the ingredient
-      const mealsSnapshot = await getDocs(collection(db, 'meals'));
-      const updatedMeals = mealsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setMeals(updatedMeals);
+      setMeals(meals.map(meal => meal.id === mealId ? { ...meal, ingredients: updatedIngredients } : meal));
+    } catch (error) {
+      console.error('Error removing ingredient:', error);
     }
-  };
-
-  const handleIngredientChange = (mealId, value) => {
-    // Update the specific meal's ingredient input
-    setNewIngredients(prevState => ({ ...prevState, [mealId]: value }));
-  };
-
-  // Remove an ingredient from a specific meal
-  const removeIngredientFromMeal = async (mealId, ingredientToRemove) => {
-    const mealDocRef = doc(db, 'meals', mealId);
-
-    // Fetch the current ingredients for the meal
-    const mealSnapshot = await getDoc(mealDocRef);
-    const currentIngredients = mealSnapshot.data().ingredients || [];
-
-    // Filter out the ingredient to remove
-    const updatedIngredients = currentIngredients.filter(ingredient => ingredient !== ingredientToRemove);
-
-    // Update the Firestore document
-    await setDoc(mealDocRef, { ingredients: updatedIngredients }, { merge: true });
-
-    // Fetch the updated meal list after removing the ingredient
-    const mealsSnapshot = await getDocs(collection(db, 'meals'));
-    const updatedMeals = mealsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    setMeals(updatedMeals);
   };
 
   return (
@@ -124,23 +115,26 @@ const MealsPage = () => {
         placeholder="Add new meal" 
       />
       <button onClick={addMeal}>Add Meal</button>
+
       <ul>
         {meals.map(meal => (
           <li key={meal.id}>
             <input 
               value={meal.meal} 
               onChange={(e) => handleMealEditChange(e, meal.id)} 
+              onBlur={() => editMeal(meal.id, meal.meal)} // Save changes when input loses focus
             />
             <button onClick={() => removeMeal(meal.id)}>Delete</button>
-            
+
             <div>
               <input 
                 type="text" 
-                value={newIngredients[meal.id] || ''} // Use the meal-specific input
+                value={newIngredients[meal.id] || ''} 
                 onChange={(e) => handleIngredientChange(meal.id, e.target.value)} 
                 placeholder="Add ingredient" 
               />
               <button onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
+              
               <ul>
                 {meal.ingredients && meal.ingredients.map((ingredient, index) => (
                   <li key={index}>

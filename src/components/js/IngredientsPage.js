@@ -1,78 +1,85 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc } from 'firebase/firestore';
-import '../css/IngredientsPage.css'; // Create a CSS file for styling
 
 const IngredientsPage = () => {
   const [ingredients, setIngredients] = useState([]);
   const [newIngredient, setNewIngredient] = useState('');
 
+  // Fetch ingredients only once when the component mounts
   useEffect(() => {
     const fetchIngredients = async () => {
-      const ingredientsCollection = collection(db, 'ingredients');
-      const ingredientsSnapshot = await getDocs(ingredientsCollection);
-      const ingredientsData = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setIngredients(ingredientsData);
+      try {
+        const ingredientsCollection = collection(db, 'ingredients');
+        const ingredientsSnapshot = await getDocs(ingredientsCollection);
+        const ingredientsList = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setIngredients(ingredientsList);
+      } catch (error) {
+        console.error('Error fetching ingredients:', error);
+      }
     };
 
     fetchIngredients();
   }, []);
 
+  // Add a new ingredient to Firestore and update the local state
   const addIngredient = async () => {
     if (newIngredient) {
-      await addDoc(collection(db, 'ingredients'), { name: newIngredient });
-      setNewIngredient('');
-      
-      // Refresh the ingredients list after adding a new ingredient
-      const ingredientsSnapshot = await getDocs(collection(db, 'ingredients'));
-      const ingredientsData = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setIngredients(ingredientsData);
+      try {
+        const docRef = await addDoc(collection(db, 'ingredients'), { name: newIngredient });
+        setIngredients([...ingredients, { id: docRef.id, name: newIngredient }]);
+        setNewIngredient(''); // Clear input after adding
+      } catch (error) {
+        console.error('Error adding ingredient:', error);
+      }
     }
   };
 
+  // Remove an ingredient from Firestore and update the local state
   const removeIngredient = async (id) => {
-    await deleteDoc(doc(db, 'ingredients', id));
-    
-    // Update local state by removing the deleted ingredient
-    setIngredients(ingredients.filter(ingredient => ingredient.id !== id));
+    try {
+      await deleteDoc(doc(db, 'ingredients', id));
+      setIngredients(ingredients.filter(ingredient => ingredient.id !== id)); // Update state without fetching again
+    } catch (error) {
+      console.error('Error removing ingredient:', error);
+    }
   };
 
+  // Edit an ingredient's name and update local state
   const editIngredient = async (id, newName) => {
-    const ingredientDocRef = doc(db, 'ingredients', id);
-    await setDoc(ingredientDocRef, { name: newName }, { merge: true });
-    
-    // Fetch updated ingredients
-    const ingredientsSnapshot = await getDocs(collection(db, 'ingredients'));
-    const updatedIngredients = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    setIngredients(updatedIngredients);
+    try {
+      await setDoc(doc(db, 'ingredients', id), { name: newName }, { merge: true });
+      setIngredients(ingredients.map(ingredient => ingredient.id === id ? { ...ingredient, name: newName } : ingredient));
+    } catch (error) {
+      console.error('Error editing ingredient:', error);
+    }
   };
 
-  const handleEditChange = (e, id) => {
-    const updatedIngredients = ingredients.map(ingredient => 
-      ingredient.id === id ? { ...ingredient, name: e.target.value } : ingredient
-    );
+  // Handle input changes for ingredient editing
+  const handleIngredientEditChange = (e, id) => {
+    const newName = e.target.value;
+    const updatedIngredients = ingredients.map(ingredient => ingredient.id === id ? { ...ingredient, name: newName } : ingredient);
     setIngredients(updatedIngredients);
-    
-    // Automatically save the change to Firestore
-    editIngredient(id, e.target.value);
   };
 
   return (
     <div>
-      <h1>Default Shopping List</h1>
+      <h1>Ingredients List</h1>
       <input 
         type="text" 
         value={newIngredient} 
         onChange={(e) => setNewIngredient(e.target.value)} 
-        placeholder="Add new item" 
+        placeholder="Add new ingredient" 
       />
-      <button onClick={addIngredient}>Add Item</button>
+      <button onClick={addIngredient}>Add Ingredient</button>
+
       <ul>
         {ingredients.map(ingredient => (
           <li key={ingredient.id}>
             <input 
               value={ingredient.name} 
-              onChange={(e) => handleEditChange(e, ingredient.id)} 
+              onChange={(e) => handleIngredientEditChange(e, ingredient.id)} 
+              onBlur={() => editIngredient(ingredient.id, ingredient.name)} // Save changes on blur
             />
             <button onClick={() => removeIngredient(ingredient.id)}>Delete</button>
           </li>
