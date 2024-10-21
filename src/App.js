@@ -14,7 +14,7 @@ import { collection, getDocs, setDoc, doc } from 'firebase/firestore';
 
 const App = () => {
   const [meals, setMeals] = useState(Array(7).fill(null));
-  const [ingredients, setIngredients] = useState([]);  // Updated this line
+  const [setIngredients] = useState([]);  // Updated this line
   const [availableMeals, setAvailableMeals] = useState([]);
   const [isMealsFetched, setIsMealsFetched] = useState(false); // Avoid re-fetching meals
   const [isIngredientsFetched, setIsIngredientsFetched] = useState(false); // Avoid re-fetching ingredients
