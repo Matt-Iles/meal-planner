@@ -14,19 +14,12 @@ import { collection, getDocs, setDoc, doc } from 'firebase/firestore';
 
 const App = () => {
   const [meals, setMeals] = useState(Array(7).fill(null));
-  const [setIngredients] = useState([]);  // Updated this line
   const [availableMeals, setAvailableMeals] = useState([]);
-  const [isMealsFetched, setIsMealsFetched] = useState(false); // Avoid re-fetching meals
-  const [isIngredientsFetched, setIsIngredientsFetched] = useState(false); // Avoid re-fetching ingredients
+  const [isMealsFetched, setIsMealsFetched] = useState(false);
+  const [isIngredientsFetched, setIsIngredientsFetched] = useState(false);
 
   const daysOfWeek = [
-    'Friday',
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
+    'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
   ];
 
   const generatePlan = useCallback((mealList = availableMeals) => {
@@ -36,13 +29,13 @@ const App = () => {
     }
     const randomMeals = [];
     const mealsCopy = [...mealList];
-    for (let i = 0; i < daysOfWeek.length; i++) {
+    for (let i = 0; i < 6; i++) {
       if (mealsCopy.length === 0) break;
       const randomIndex = Math.floor(Math.random() * mealsCopy.length);
       randomMeals.push(mealsCopy.splice(randomIndex, 1)[0]);
     }
     setMeals(randomMeals);
-  }, [availableMeals, daysOfWeek.length]);
+  }, [availableMeals]);
 
   const fetchMeals = useCallback(async () => {
     if (!isMealsFetched) {
@@ -66,10 +59,6 @@ const App = () => {
   const fetchIngredients = useCallback(async () => {
     if (!isIngredientsFetched) {
       try {
-        const ingredientsCollection = collection(db, 'ingredients');
-        const ingredientsSnapshot = await getDocs(ingredientsCollection);
-        const ingredientsList = ingredientsSnapshot.docs.map(doc => doc.data());
-        setIngredients(ingredientsList);
         setIsIngredientsFetched(true); // Mark ingredients as fetched
       } catch (error) {
         console.error('Error fetching ingredients:', error);
