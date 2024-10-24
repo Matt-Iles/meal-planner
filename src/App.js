@@ -29,7 +29,7 @@ const App = () => {
     }
     const randomMeals = [];
     const mealsCopy = [...mealList];
-    for (let i = 0; i < daysOfWeek.length; i++) {
+    for (let i = 0; i < 6; i++) {
       if (mealsCopy.length === 0) break;
       const randomIndex = Math.floor(Math.random() * mealsCopy.length);
       randomMeals.push(mealsCopy.splice(randomIndex, 1)[0]);

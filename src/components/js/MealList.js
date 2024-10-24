@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect} from 'react';
 import MealItem from './MealItem';
 import '../css/MealList.css';
 
