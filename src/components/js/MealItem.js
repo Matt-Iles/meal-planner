@@ -12,7 +12,10 @@ const MealItem = ({ day, meal, onRedo, checkboxId }) => {
         </button>
       </td>
       <td>
-        <input className="checkBoxEmpty" id={checkboxId} type="checkbox" />
+        <label className="customCheckbox">
+          <input className="checkBoxEmpty" id={checkboxId} type="checkbox" />
+          <span className="checkmark"></span>
+        </label>
       </td>
     </tr>
   );

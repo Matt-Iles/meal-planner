@@ -16,12 +16,12 @@ const App = () => {
   const [meals, setMeals] = useState(Array(7).fill(null));
   const [availableMeals, setAvailableMeals] = useState([]);
   const [isMealsFetched, setIsMealsFetched] = useState(false);
-  const [isIngredientsFetched, setIsIngredientsFetched] = useState(false);
 
   const daysOfWeek = [
     'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
   ];
 
+  // Function to generate a new meal plan
   const generatePlan = useCallback((mealList = availableMeals) => {
     if (mealList.length === 0) {
       console.warn('No meals available to generate a plan.');
@@ -29,7 +29,7 @@ const App = () => {
     }
     const randomMeals = [];
     const mealsCopy = [...mealList];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < daysOfWeek.length; i++) {
       if (mealsCopy.length === 0) break;
       const randomIndex = Math.floor(Math.random() * mealsCopy.length);
       randomMeals.push(mealsCopy.splice(randomIndex, 1)[0]);
@@ -37,50 +37,38 @@ const App = () => {
     setMeals(randomMeals);
   }, [availableMeals]);
 
-  const fetchMeals = useCallback(async () => {
-    if (!isMealsFetched) {
+  // Fetch meals from Firebase
+  useEffect(() => {
+    const fetchMeals = async () => {
       try {
         const mealsCollection = collection(db, 'meals');
         const mealsSnapshot = await getDocs(mealsCollection);
         const fetchedMeals = mealsSnapshot.docs.map(doc => doc.data().meal);
         setAvailableMeals(fetchedMeals);
-        setIsMealsFetched(true); // Mark meals as fetched
-        generatePlan(fetchedMeals); // Generate plan only after fetching
+        setIsMealsFetched(true);
+        generatePlan(fetchedMeals); // Generate initial plan after fetching meals
       } catch (error) {
         console.error('Error fetching meals from Firebase:', error);
       }
+    };
+
+    if (!isMealsFetched) {
+      fetchMeals();
     }
-  }, [generatePlan, isMealsFetched]);
+  }, [isMealsFetched, generatePlan]);
 
-  useEffect(() => {
-    fetchMeals();
-  }, [fetchMeals]);
-
-  const fetchIngredients = useCallback(async () => {
-    if (!isIngredientsFetched) {
-      try {
-        setIsIngredientsFetched(true); // Mark ingredients as fetched
-      } catch (error) {
-        console.error('Error fetching ingredients:', error);
-      }
-    }
-  }, [isIngredientsFetched]);
-
-  useEffect(() => {
-    fetchIngredients();
-  }, [fetchIngredients]);
-
+  // Function to redo a meal for a specific day
   const redoMeal = async (dayIndex) => {
     try {
-      const availableMeals = meals.filter(
-        (meal) => !meals.includes(meal) || meals[dayIndex] === meal
+      const remainingMeals = availableMeals.filter(
+        meal => !meals.includes(meal) || meals[dayIndex] === meal
       );
-      if (availableMeals.length === 0) {
+      if (remainingMeals.length === 0) {
         alert('No more unique meals available to assign.');
         return;
       }
-      const randomIndex = Math.floor(Math.random() * availableMeals.length);
-      const newMeal = availableMeals[randomIndex];
+      const randomIndex = Math.floor(Math.random() * remainingMeals.length);
+      const newMeal = remainingMeals[randomIndex];
       const updatedMeals = [...meals];
       updatedMeals[dayIndex] = newMeal;
       setMeals(updatedMeals);
@@ -104,10 +92,7 @@ const App = () => {
             path="/"
             element={
               <div className="container">
-                <MealList meals={meals} onRedo={redoMeal} />
-                <button onClick={() => { generatePlan(availableMeals); }}>
-                  Generate New Meal Plan
-                </button>
+                <MealList meals={meals} onRedo={redoMeal} generatePlan={generatePlan} availableMeals={availableMeals} />
               </div>
             }
           />

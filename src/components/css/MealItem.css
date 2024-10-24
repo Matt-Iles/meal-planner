@@ -11,7 +11,55 @@
     background-color: #45a049;
   }
   
-  .checkBoxEmpty {
-    transform: scale(1.2);
-  }
-  
+  .customCheckbox {
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+    user-select: none; /* Prevent text selection */
+}
+
+.checkBoxEmpty {
+    display: none; /* Hide the default checkbox */
+}
+
+.checkmark {
+    width: 24px; /* Set size for the custom checkbox */
+    height: 24px;
+    border: 2px solid #ddd; /* Border color */
+    display: inline-block;
+    position: relative;
+}
+
+/* Centering the 'X' */
+.checkmark::after,
+.checkmark::before {
+    content: "";
+    position: absolute;
+    left: 50%; /* Center horizontally */
+    top: 50%; /* Center vertically */
+    width: 12px; /* Width of the 'X' */
+    height: 2px; /* Height of the 'X' */
+    background-color: transparent; /* Default background */
+    transform: translate(-50%, -50%); /* Offset to center */
+}
+
+/* Rotate for the first line of the 'X' */
+.checkmark::after {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Rotate for the second line of the 'X' */
+.checkmark::before {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Change styles when the checkbox is checked */
+.checkBoxEmpty:checked + .checkmark {
+    border-color: #e71f09; /* Change border color when checked */
+}
+
+.checkBoxEmpty:checked + .checkmark::after,
+.checkBoxEmpty:checked + .checkmark::before {
+    background-color: #e71f09; /* Change color of the 'X' */
+}
+
