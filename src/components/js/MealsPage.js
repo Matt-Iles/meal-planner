@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc, getDoc } from 'firebase/firestore';
+import '../css/MealsPage.css'
 
 const MealsPage = () => {
   const [meals, setMeals] = useState([]);
   const [newMeal, setNewMeal] = useState('');
-  const [newIngredients, setNewIngredients] = useState({}); // To track ingredients for each meal
+  const [newIngredients, setNewIngredients] = useState({});
+  const [expandedMeals, setExpandedMeals] = useState({});
 
-  // Fetch meals only once on component mount
   useEffect(() => {
     const fetchMeals = async () => {
       try {
@@ -19,34 +20,30 @@ const MealsPage = () => {
         console.error('Error fetching meals:', error);
       }
     };
-
     fetchMeals();
   }, []);
 
-  // Add a new meal to Firestore and update local state
   const addMeal = async () => {
     if (newMeal) {
       try {
         const docRef = await addDoc(collection(db, 'meals'), { meal: newMeal, ingredients: [] });
         setMeals([...meals, { id: docRef.id, meal: newMeal, ingredients: [] }]);
-        setNewMeal(''); // Clear the input after adding
+        setNewMeal('');
       } catch (error) {
         console.error('Error adding meal:', error);
       }
     }
   };
 
-  // Remove a meal from Firestore and update local state
   const removeMeal = async (id) => {
     try {
       await deleteDoc(doc(db, 'meals', id));
-      setMeals(meals.filter(meal => meal.id !== id)); // Update local state without re-fetching all meals
+      setMeals(meals.filter(meal => meal.id !== id));
     } catch (error) {
       console.error('Error removing meal:', error);
     }
   };
 
-  // Edit a meal's name and update local state without re-fetching all meals
   const editMeal = async (id, newName) => {
     try {
       await setDoc(doc(db, 'meals', id), { meal: newName }, { merge: true });
@@ -56,17 +53,13 @@ const MealsPage = () => {
     }
   };
 
-  // Handle meal name changes
   const handleMealEditChange = (e, id) => {
     const newName = e.target.value;
-    const updatedMeals = meals.map(meal => meal.id === id ? { ...meal, meal: newName } : meal);
-    setMeals(updatedMeals);
+    setMeals(meals.map(meal => meal.id === id ? { ...meal, meal: newName } : meal));
   };
 
-  // Add an ingredient to a meal and update local state
   const addIngredientToMeal = async (mealId) => {
     const ingredient = newIngredients[mealId];
-
     if (ingredient) {
       try {
         const mealDocRef = doc(db, 'meals', mealId);
@@ -77,19 +70,17 @@ const MealsPage = () => {
         await setDoc(mealDocRef, { ingredients: updatedIngredients }, { merge: true });
 
         setMeals(meals.map(meal => meal.id === mealId ? { ...meal, ingredients: updatedIngredients } : meal));
-        setNewIngredients(prev => ({ ...prev, [mealId]: '' })); // Clear input after adding
+        setNewIngredients(prev => ({ ...prev, [mealId]: '' }));
       } catch (error) {
         console.error('Error adding ingredient:', error);
       }
     }
   };
 
-  // Handle ingredient input change for each meal
   const handleIngredientChange = (mealId, value) => {
     setNewIngredients(prev => ({ ...prev, [mealId]: value }));
   };
 
-  // Remove an ingredient from a meal and update local state
   const removeIngredientFromMeal = async (mealId, ingredientToRemove) => {
     try {
       const mealDocRef = doc(db, 'meals', mealId);
@@ -105,6 +96,10 @@ const MealsPage = () => {
     }
   };
 
+  const toggleDropdown = (mealId) => {
+    setExpandedMeals(prev => ({ ...prev, [mealId]: !prev[mealId] }));
+  };
+
   return (
     <div>
       <h1>Meals List</h1>
@@ -113,37 +108,46 @@ const MealsPage = () => {
         value={newMeal} 
         onChange={(e) => setNewMeal(e.target.value)} 
         placeholder="Add new meal" 
+        onKeyDown={(e) => e.key === 'Enter' && addMeal()}
       />
       <button onClick={addMeal}>Add Meal</button>
 
       <ul>
         {meals.map(meal => (
-          <li key={meal.id}>
-            <input 
-              value={meal.meal} 
-              onChange={(e) => handleMealEditChange(e, meal.id)} 
-              onBlur={() => editMeal(meal.id, meal.meal)} // Save changes when input loses focus
-            />
-            <button onClick={() => removeMeal(meal.id)}>Delete</button>
-
+          <li key={meal.id} style={{ marginBottom: '15px' }}>
             <div>
               <input 
-                type="text" 
-                value={newIngredients[meal.id] || ''} 
-                onChange={(e) => handleIngredientChange(meal.id, e.target.value)} 
-                placeholder="Add ingredient" 
+                value={meal.meal} 
+                onChange={(e) => handleMealEditChange(e, meal.id)} 
+                onBlur={() => editMeal(meal.id, meal.meal)}
               />
-              <button onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
-              
-              <ul>
-                {meal.ingredients && meal.ingredients.map((ingredient, index) => (
-                  <li key={index}>
-                    {ingredient} 
-                    <button onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
-                  </li>
-                ))}
-              </ul>
+              <button onClick={() => removeMeal(meal.id)}>Delete</button>
+              <button onClick={() => toggleDropdown(meal.id)}>
+                {expandedMeals[meal.id] ? 'Hide Ingredients' : 'Show Ingredients'}
+              </button>
             </div>
+
+            {expandedMeals[meal.id] && (
+              <div style={{ paddingLeft: '20px', marginTop: '10px' }}>
+                <input 
+                  type="text" 
+                  value={newIngredients[meal.id] || ''} 
+                  onChange={(e) => handleIngredientChange(meal.id, e.target.value)} 
+                  placeholder="Add ingredient" 
+                  onKeyDown={(e) => e.key === 'Enter' && addIngredientToMeal(meal.id)}
+                />
+                <button onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
+
+                <ul>
+                  {meal.ingredients && meal.ingredients.map((ingredient, index) => (
+                    <li key={index}>
+                      {ingredient} 
+                      <button onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </li>
         ))}
       </ul>

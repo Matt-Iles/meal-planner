@@ -1,17 +1,8 @@
-import React, { useEffect} from 'react';
 import MealItem from './MealItem';
 import '../css/MealList.css';
 
-const MealList = ({ meals, onRedo, generatePlan, availableMeals }) => {
+const MealList = ({ meals, onRedo, generatePlan, toggleNoMeal, availableMeals }) => {
   const daysOfWeek = ['Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
-
-  // Fetch meals from Firebase when the component mounts
-  useEffect(() => {
-    if (availableMeals.length > 0) {
-      // Call generatePlan on component mount
-      generatePlan(availableMeals);
-    }
-  }, [availableMeals, generatePlan]);
 
   return (
     <div className="mealList">
@@ -31,8 +22,10 @@ const MealList = ({ meals, onRedo, generatePlan, availableMeals }) => {
             <MealItem
               key={index}
               day={day}
-              meal={meals[index] || 'No Meal Planned'}
-              onRedo={() => onRedo(index)} // Call the onRedo function
+              meal={meals[index]?.meal || 'No Meal Planned'}
+              noMeal={meals[index]?.noMeal || false}
+              onRedo={() => onRedo(index)}
+              toggleNoMeal={() => toggleNoMeal(index)}
               checkboxId={`check${index}`}
             />
           ))}

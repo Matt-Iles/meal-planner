@@ -70,6 +70,7 @@ const IngredientsPage = () => {
         value={newIngredient} 
         onChange={(e) => setNewIngredient(e.target.value)} 
         placeholder="Add new ingredient" 
+        onKeyDown={(e) => e.key === 'Enter' && addIngredient()} // Handle Enter key press
       />
       <button onClick={addIngredient}>Add Ingredient</button>
 

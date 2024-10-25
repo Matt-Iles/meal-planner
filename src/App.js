@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Header from './components/js/Header';
@@ -10,16 +10,16 @@ import ShoppingListPage from './components/js/ShoppingListPage';
 import './App.css';
 
 import { db } from './firebase';
-import { collection, getDocs, setDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, setDoc, doc, getDoc } from 'firebase/firestore';
 
 const App = () => {
-  const [meals, setMeals] = useState(Array(7).fill(null));
+  const [meals, setMeals] = useState(Array(7).fill({ meal: null, noMeal: false }));
   const [availableMeals, setAvailableMeals] = useState([]);
   const [isMealsFetched, setIsMealsFetched] = useState(false);
 
-  const daysOfWeek = [
+  const daysOfWeek = useMemo(() => [
     'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-  ];
+  ], []);
 
   // Function to generate a new meal plan
   const generatePlan = useCallback((mealList = availableMeals) => {
@@ -29,39 +29,61 @@ const App = () => {
     }
     const randomMeals = [];
     const mealsCopy = [...mealList];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       if (mealsCopy.length === 0) break;
       const randomIndex = Math.floor(Math.random() * mealsCopy.length);
-      randomMeals.push(mealsCopy.splice(randomIndex, 1)[0]);
+      randomMeals.push({ meal: mealsCopy.splice(randomIndex, 1)[0], noMeal: false });
     }
     setMeals(randomMeals);
-  }, [availableMeals]);
 
-  // Fetch meals from Firebase
+    // Save generated meal plan with 'noMeal' field to Firestore
+    daysOfWeek.forEach(async (day, index) => {
+      const dayDocRef = doc(db, 'days', day);
+      await setDoc(dayDocRef, { meal: randomMeals[index].meal, noMeal: randomMeals[index].noMeal }, { merge: true });
+    });
+  }, [availableMeals, daysOfWeek]);
+
+  // Fetch meals and plan data from Firestore
   useEffect(() => {
-    const fetchMeals = async () => {
+    const fetchMealsAndPlan = async () => {
       try {
+        // Fetch available meals
         const mealsCollection = collection(db, 'meals');
         const mealsSnapshot = await getDocs(mealsCollection);
         const fetchedMeals = mealsSnapshot.docs.map(doc => doc.data().meal);
         setAvailableMeals(fetchedMeals);
+
+        // Fetch meal plan and 'noMeal' status for each day
+        const currentMeals = await Promise.all(
+          daysOfWeek.map(async (day) => {
+            const dayDocRef = doc(db, 'days', day);
+            const dayDocSnap = await getDoc(dayDocRef);
+            if (dayDocSnap.exists()) {
+              const data = dayDocSnap.data();
+              return { meal: data.meal || null, noMeal: data.noMeal || false };
+            } else {
+              return { meal: null, noMeal: false };
+            }
+          })
+        );
+        setMeals(currentMeals);
+
         setIsMealsFetched(true);
-        generatePlan(fetchedMeals); // Generate initial plan after fetching meals
       } catch (error) {
-        console.error('Error fetching meals from Firebase:', error);
+        console.error('Error fetching meals or meal plan from Firebase:', error);
       }
     };
 
     if (!isMealsFetched) {
-      fetchMeals();
+      fetchMealsAndPlan();
     }
-  }, [isMealsFetched, generatePlan]);
+  }, [isMealsFetched, daysOfWeek]);
 
   // Function to redo a meal for a specific day
   const redoMeal = async (dayIndex) => {
     try {
       const remainingMeals = availableMeals.filter(
-        meal => !meals.includes(meal) || meals[dayIndex] === meal
+        meal => !meals.some(m => m.meal === meal) || meals[dayIndex].meal === meal
       );
       if (remainingMeals.length === 0) {
         alert('No more unique meals available to assign.');
@@ -70,14 +92,25 @@ const App = () => {
       const randomIndex = Math.floor(Math.random() * remainingMeals.length);
       const newMeal = remainingMeals[randomIndex];
       const updatedMeals = [...meals];
-      updatedMeals[dayIndex] = newMeal;
+      updatedMeals[dayIndex] = { meal: newMeal, noMeal: false };
       setMeals(updatedMeals);
+
       const dayDocRef = doc(db, 'days', daysOfWeek[dayIndex]);
-      await setDoc(dayDocRef, { meal: newMeal }, { merge: true });
+      await setDoc(dayDocRef, { meal: newMeal, noMeal: false }, { merge: true });
       console.log(`Meal for ${daysOfWeek[dayIndex]} redone to "${newMeal}".`);
     } catch (error) {
       console.error('Error redoing meal:', error);
     }
+  };
+
+  // Function to toggle "No Meal" state and update Firestore
+  const toggleNoMeal = async (dayIndex) => {
+    const updatedMeals = [...meals];
+    updatedMeals[dayIndex].noMeal = !updatedMeals[dayIndex].noMeal;
+    setMeals(updatedMeals);
+
+    const dayDocRef = doc(db, 'days', daysOfWeek[dayIndex]);
+    await setDoc(dayDocRef, { noMeal: updatedMeals[dayIndex].noMeal }, { merge: true });
   };
 
   return (
@@ -87,12 +120,12 @@ const App = () => {
         <Routes>
           <Route path="/ingredients" element={<IngredientsPage />} />
           <Route path="/meals" element={<MealsPage />} />
-          <Route path="/shopping-list" element={<ShoppingListPage />} />
+          <Route path="/shopping-list" element={<ShoppingListPage meals={meals} />} />
           <Route
             path="/"
             element={
               <div className="container">
-                <MealList meals={meals} onRedo={redoMeal} generatePlan={generatePlan} availableMeals={availableMeals} />
+                <MealList meals={meals} onRedo={redoMeal} generatePlan={generatePlan} toggleNoMeal={toggleNoMeal} availableMeals={availableMeals} />
               </div>
             }
           />
