@@ -101,24 +101,26 @@ const MealsPage = () => {
   };
 
   return (
-    <div>
-      <h1>Meals List</h1>
-      <input 
-        type="text" 
-        value={newMeal} 
-        onChange={(e) => setNewMeal(e.target.value)} 
-        placeholder="Add new meal" 
-        onKeyDown={(e) => e.key === 'Enter' && addMeal()}
-      />
-      <button onClick={addMeal}>Add Meal</button>
+    <div className="container">
+      <header className="header">
+        <h1>Meals List</h1>
+        <input
+          type="text"
+          value={newMeal}
+          onChange={(e) => setNewMeal(e.target.value)}
+          placeholder="Add new meal"
+          onKeyDown={(e) => e.key === 'Enter' && addMeal()}
+        />
+        <button onClick={addMeal}>Add Meal</button>
+      </header>
 
-      <ul>
-        {meals.map(meal => (
-          <li key={meal.id} style={{ marginBottom: '15px' }}>
+      <ul className="meal-list">
+        {meals.map((meal) => (
+          <li key={meal.id} className="meal-item">
             <div>
-              <input 
-                value={meal.meal} 
-                onChange={(e) => handleMealEditChange(e, meal.id)} 
+              <input
+                value={meal.meal}
+                onChange={(e) => handleMealEditChange(e, meal.id)}
                 onBlur={() => editMeal(meal.id, meal.meal)}
               />
               <button onClick={() => removeMeal(meal.id)}>Delete</button>
@@ -128,23 +130,24 @@ const MealsPage = () => {
             </div>
 
             {expandedMeals[meal.id] && (
-              <div style={{ paddingLeft: '20px', marginTop: '10px' }}>
-                <input 
-                  type="text" 
-                  value={newIngredients[meal.id] || ''} 
-                  onChange={(e) => handleIngredientChange(meal.id, e.target.value)} 
-                  placeholder="Add ingredient" 
+              <div className="ingredient-dropdown">
+                <input
+                  type="text"
+                  value={newIngredients[meal.id] || ''}
+                  onChange={(e) => handleIngredientChange(meal.id, e.target.value)}
+                  placeholder="Add ingredient"
                   onKeyDown={(e) => e.key === 'Enter' && addIngredientToMeal(meal.id)}
                 />
                 <button onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
 
-                <ul>
-                  {meal.ingredients && meal.ingredients.map((ingredient, index) => (
-                    <li key={index}>
-                      {ingredient} 
-                      <button onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
-                    </li>
-                  ))}
+                <ul className="ingredient-list">
+                  {meal.ingredients &&
+                    meal.ingredients.map((ingredient, index) => (
+                      <li key={index} className="ingredient-item">
+                        {ingredient}
+                        <button onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
+                      </li>
+                    ))}
                 </ul>
               </div>
             )}

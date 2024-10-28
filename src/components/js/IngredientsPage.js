@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import "../css/IngredientsPage.css"
 
 const IngredientsPage = () => {
   const [ingredients, setIngredients] = useState([]);
@@ -63,16 +64,18 @@ const IngredientsPage = () => {
   };
 
   return (
-    <div>
-      <h1>Ingredients List</h1>
-      <input 
-        type="text" 
-        value={newIngredient} 
-        onChange={(e) => setNewIngredient(e.target.value)} 
-        placeholder="Add new ingredient" 
-        onKeyDown={(e) => e.key === 'Enter' && addIngredient()} // Handle Enter key press
-      />
-      <button onClick={addIngredient}>Add Ingredient</button>
+    <div className="container-ingredients">
+      <header className="header">
+        <h1>Ingredients List</h1>
+        <input 
+          type="text" 
+          value={newIngredient} 
+          onChange={(e) => setNewIngredient(e.target.value)} 
+          placeholder="Add new ingredient" 
+          onKeyDown={(e) => e.key === 'Enter' && addIngredient()} // Handle Enter key press
+        />
+        <button onClick={addIngredient}>Add Ingredient</button>
+      </header>
 
       <ul>
         {ingredients.map(ingredient => (

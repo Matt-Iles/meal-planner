@@ -1,10 +1,17 @@
+/* header.css */
+
 .headerSection {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-direction: column;
   padding: 5px;
   background-color: #f8f9fa;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
 }
 
 .headerSection h1 {
@@ -12,7 +19,8 @@
   padding: 5px;
   color: black;
 }
-.headerSection h1:hover{
+
+.headerSection h1:hover {
   background-color: #ddd;
 }
 

@@ -1,7 +1,10 @@
+/* MealList.css */
+
 .mealList {
   margin: 1px;
   max-width: 100%; /* Limit width for larger screens */
   overflow-x: auto; /* Enable horizontal scroll if needed */
+  padding-top: 80px; /* Ensures content appears below the fixed header */
 }
 
 .tableMeal {
