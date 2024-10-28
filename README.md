@@ -52,6 +52,10 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);</code></pre>
 
+<h3>Hosting </h3>
+<p>I used Netlify to host.</p>
+<p>So just connect your github to netlify and it's free as of 2024  </p>
+
   <h3>Running the App</h3>
   <ol>
     <li>Start the app in development mode:</li>
