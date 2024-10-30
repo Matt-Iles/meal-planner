@@ -4,7 +4,7 @@ import '../css/MealItem.css';
 const MealItem = ({ day, meal, noMeal, onRedo, onMealSelect, toggleNoMeal, checkboxId, availableMeals }) => {
   const handleMealChange = (event) => {
     const selectedMeal = event.target.value;
-    onMealSelect(selectedMeal); // Call the function to update meal selection
+    onMealSelect(selectedMeal); // Update meal selection
   };
 
   return (

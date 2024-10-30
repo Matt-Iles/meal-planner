@@ -1,11 +1,14 @@
 import MealItem from './MealItem';
 import '../css/MealList.css';
 
-const MealList = ({ meals, onRedo, generatePlan, toggleNoMeal, availableMeals }) => {
+const MealList = ({ meals, setMeals, onRedo, generatePlan, toggleNoMeal, availableMeals }) => {
   const daysOfWeek = ['Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
 
-  const handleMealSelection = (dayIndex, selectedMeal) => {
-    onRedo(dayIndex, selectedMeal); // Update meal selection directly
+  const handleMealSelect = (selectedMeal, dayIndex) => {
+    const updatedMeals = meals.map((meal, index) => 
+      index === dayIndex ? { ...meal, meal: selectedMeal } : meal
+    );
+    setMeals(updatedMeals); // Update meal selection
   };
 
   return (
@@ -29,7 +32,7 @@ const MealList = ({ meals, onRedo, generatePlan, toggleNoMeal, availableMeals })
               meal={meals[index]?.meal || 'No Meal Planned'}
               noMeal={meals[index]?.noMeal || false}
               onRedo={() => onRedo(index)}
-              onMealSelect={(selectedMeal) => handleMealSelection(index, selectedMeal)}
+              onMealSelect={(selectedMeal) => handleMealSelect(selectedMeal, index)}
               toggleNoMeal={() => toggleNoMeal(index)}
               checkboxId={`check${index}`}
               availableMeals={availableMeals}

@@ -125,7 +125,14 @@ const App = () => {
             path="/"
             element={
               <div className="container">
-                <MealList meals={meals} onRedo={redoMeal} generatePlan={generatePlan} toggleNoMeal={toggleNoMeal} availableMeals={availableMeals} />
+                <MealList
+                  meals={meals} 
+                  onRedo={redoMeal} 
+                  generatePlan={generatePlan} 
+                  toggleNoMeal={toggleNoMeal} 
+                  availableMeals={availableMeals}
+                  setMeals={setMeals}
+                />
               </div>
             }
           />
