@@ -1,11 +1,25 @@
 import React from 'react';
 import '../css/MealItem.css';
 
-const MealItem = ({ day, meal, noMeal, onRedo, toggleNoMeal, checkboxId }) => {
+const MealItem = ({ day, meal, noMeal, onRedo, onMealSelect, toggleNoMeal, checkboxId, availableMeals }) => {
+  const handleMealChange = (event) => {
+    const selectedMeal = event.target.value;
+    onMealSelect(selectedMeal); // Call the function to update meal selection
+  };
+
   return (
     <tr>
-      <td className="windowListMeal">{day}-</td>
-      <td>{meal}</td> {/* Only render the meal string */}
+      <td className="windowListMeal">{day} -</td>
+      <td>
+        <select value={meal} onChange={handleMealChange}>
+          <option value="No Meal Planned">No Meal Planned</option>
+          {availableMeals.map((availableMeal, index) => (
+            <option key={index} value={availableMeal}>
+              {availableMeal}
+            </option>
+          ))}
+        </select>
+      </td>
       <td>
         <button className="redoButton" onClick={onRedo}>
           Redo
@@ -17,8 +31,8 @@ const MealItem = ({ day, meal, noMeal, onRedo, toggleNoMeal, checkboxId }) => {
             className="checkBoxEmpty"
             id={checkboxId}
             type="checkbox"
-            checked={noMeal} // Bind to the individual noMeal state
-            onChange={toggleNoMeal} // Toggle handler for the checkbox
+            checked={noMeal}
+            onChange={toggleNoMeal}
           />
           <span className="checkmark"></span>
         </label>

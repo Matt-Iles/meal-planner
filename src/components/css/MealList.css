@@ -3,8 +3,8 @@
 .mealList {
   margin: 1px;
   max-width: 100%; /* Limit width for larger screens */
-  overflow-x: auto; /* Enable horizontal scroll if needed */
   padding-top: 80px; /* Ensures content appears below the fixed header */
+  padding-left: 10px;
 }
 
 .tableMeal {
@@ -15,7 +15,7 @@
 .tableMeal th,
 .tableMeal td {
   border: 1px solid #ddd;
-  padding: 5px;
+  padding: 3px;
   text-align: center;
 }
 
@@ -34,7 +34,7 @@
 @media (max-width: 600px) {
   .tableMeal th,
   .tableMeal td {
-      font-size: 14px; /* Adjust font size for mobile */
+      font-size: 15px; /* Adjust font size for mobile */
   }
 
   .tableMeal th.meal-column,
