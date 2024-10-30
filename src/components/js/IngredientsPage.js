@@ -77,7 +77,7 @@ const IngredientsPage = () => {
         <button onClick={addIngredient}>Add Ingredient</button>
       </header>
 
-      <ul>
+      <ul class ="ingredientPage-list">
         {ingredients.map(ingredient => (
           <li key={ingredient.id}>
             <input 
