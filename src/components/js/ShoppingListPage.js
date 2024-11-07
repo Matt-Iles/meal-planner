@@ -23,7 +23,7 @@ const ShoppingListPage = () => {
           if (dayDocSnap.exists()) {
             const dayData = dayDocSnap.data();
             if (!dayData.noMeal && dayData.meal) {
-              weekMeals.push(dayData.meal); // Add the meal name to weekMeals if not marked as 'noMeal'
+              weekMeals.push(dayData.meal);
             }
           }
         }
@@ -35,7 +35,6 @@ const ShoppingListPage = () => {
         const mealIngredients = [];
         mealsSnapshot.forEach(doc => {
           const mealData = doc.data();
-          // Only add ingredients if this meal is in the week's meal list
           if (weekMeals.includes(mealData.meal) && mealData.ingredients) {
             mealIngredients.push(...mealData.ingredients);
           }
@@ -50,11 +49,10 @@ const ShoppingListPage = () => {
           return acc;
         }, {});
 
-        // Transform frequency map into an array for rendering
-        const shoppingListArray = Object.entries(frequencyMap).map(([item, count]) => ({
-          name: item,
-          count,
-        }));
+        // Transform frequency map into an array for rendering and sort alphabetically
+        const shoppingListArray = Object.entries(frequencyMap)
+          .map(([item, count]) => ({ name: item, count }))
+          .sort((a, b) => a.name.localeCompare(b.name)); // Sort alphabetically
 
         setShoppingList(shoppingListArray);
       } catch (error) {
