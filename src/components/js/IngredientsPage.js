@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc } from 'firebase/firestore';
-import "../css/IngredientsPage.css"
+import "../css/IngredientsPage.css";
 
 const IngredientsPage = () => {
   const [ingredients, setIngredients] = useState([]);
@@ -13,7 +13,8 @@ const IngredientsPage = () => {
       try {
         const ingredientsCollection = collection(db, 'ingredients');
         const ingredientsSnapshot = await getDocs(ingredientsCollection);
-        const ingredientsList = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const ingredientsList = ingredientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => a.name.localeCompare(b.name)); // Sort alphabetically
         setIngredients(ingredientsList);
       } catch (error) {
         console.error('Error fetching ingredients:', error);
@@ -28,7 +29,9 @@ const IngredientsPage = () => {
     if (newIngredient) {
       try {
         const docRef = await addDoc(collection(db, 'ingredients'), { name: newIngredient });
-        setIngredients([...ingredients, { id: docRef.id, name: newIngredient }]);
+        const updatedIngredients = [...ingredients, { id: docRef.id, name: newIngredient }]
+          .sort((a, b) => a.name.localeCompare(b.name)); // Sort alphabetically
+        setIngredients(updatedIngredients);
         setNewIngredient(''); // Clear input after adding
       } catch (error) {
         console.error('Error adding ingredient:', error);
@@ -40,7 +43,8 @@ const IngredientsPage = () => {
   const removeIngredient = async (id) => {
     try {
       await deleteDoc(doc(db, 'ingredients', id));
-      setIngredients(ingredients.filter(ingredient => ingredient.id !== id)); // Update state without fetching again
+      setIngredients(ingredients.filter(ingredient => ingredient.id !== id)
+        .sort((a, b) => a.name.localeCompare(b.name))); // Sort alphabetically after removing
     } catch (error) {
       console.error('Error removing ingredient:', error);
     }
@@ -50,7 +54,10 @@ const IngredientsPage = () => {
   const editIngredient = async (id, newName) => {
     try {
       await setDoc(doc(db, 'ingredients', id), { name: newName }, { merge: true });
-      setIngredients(ingredients.map(ingredient => ingredient.id === id ? { ...ingredient, name: newName } : ingredient));
+      const updatedIngredients = ingredients.map(ingredient =>
+        ingredient.id === id ? { ...ingredient, name: newName } : ingredient
+      ).sort((a, b) => a.name.localeCompare(b.name)); // Sort alphabetically after editing
+      setIngredients(updatedIngredients);
     } catch (error) {
       console.error('Error editing ingredient:', error);
     }
@@ -59,8 +66,9 @@ const IngredientsPage = () => {
   // Handle input changes for ingredient editing
   const handleIngredientEditChange = (e, id) => {
     const newName = e.target.value;
-    const updatedIngredients = ingredients.map(ingredient => ingredient.id === id ? { ...ingredient, name: newName } : ingredient);
-    setIngredients(updatedIngredients);
+    setIngredients(ingredients.map(ingredient =>
+      ingredient.id === id ? { ...ingredient, name: newName } : ingredient
+    ).sort((a, b) => a.name.localeCompare(b.name))); // Sort alphabetically on each change
   };
 
   return (
@@ -77,7 +85,7 @@ const IngredientsPage = () => {
         <button onClick={addIngredient}>Add Ingredient</button>
       </header>
 
-      <ul class ="ingredientPage-list">
+      <ul className="ingredientPage-list">
         {ingredients.map(ingredient => (
           <li key={ingredient.id}>
             <input 
