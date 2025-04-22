@@ -14,12 +14,15 @@ const MealsPage = () => {
       try {
         const mealsCollection = collection(db, 'meals');
         const mealsSnapshot = await getDocs(mealsCollection);
-        const mealsList = mealsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const mealsList = mealsSnapshot.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => a.meal.localeCompare(b.meal)); // Sort alphabetically
         setMeals(mealsList);
       } catch (error) {
         console.error('Error fetching meals:', error);
       }
     };
+    
     fetchMeals();
   }, []);
 
