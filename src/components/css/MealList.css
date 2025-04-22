@@ -1,15 +1,16 @@
 /* MealList.css */
 
 .mealList {
-  margin: 1px;
-  max-width: 100%; /* Limit width for larger screens */
-  padding-top: 80px; /* Ensures content appears below the fixed header */
-  padding-left: 10px;
+  margin: 0px;
+  max-width: 100%;
+  padding-top: 80px;
+  padding-left: 2px;
 }
 
 .tableMeal {
-  width: 100%; /* Use full width of the container */
+  width: 100%;
   border-collapse: collapse;
+  margin-top: 10px;
 }
 
 .tableMeal th,
@@ -19,26 +20,37 @@
   text-align: center;
 }
 
-/* Set a static width for the Meal Column */
-.tableMeal th.meal-column,
-.tableMeal td.meal-column {
-  width: 150px; /* Adjust this width as needed */
-  white-space: nowrap; /* Prevent text wrapping */
+.tableMeal th.mealColumn,
+.tableMeal td.mealColumn {
+  width: 150px;
+  min-width: 150px;
+  max-width: 150px;
+  white-space: nowrap;
 }
 
 .tableMeal th {
   background-color: #f2f2f2;
 }
 
-/* Media query for smaller screens */
-@media (max-width: 600px) {
+@media (max-width: 400px) {
   .tableMeal th,
   .tableMeal td {
-      font-size: 15px; /* Adjust font size for mobile */
+    font-size: 12px;
   }
 
-  .tableMeal th.meal-column,
-  .tableMeal td.meal-column {
-      width: 100px; /* Adjust static width for smaller screens */
+  .tableMeal th.mealColumn,
+  .tableMeal td.mealColumn {
+    width: 100px;
   }
 }
+.tableMeal td.mealColumn select {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 14px;
+  white-space: normal; /* allow wrapping */
+  height: auto; /* allow height to expand */
+  line-height: 1.2em; /* improve readability */
+  padding: 4px;
+}
+

@@ -1,18 +1,18 @@
+// MealList.js
 import MealItem from './MealItem';
 import '../css/MealList.css';
 import { doc, setDoc } from 'firebase/firestore';
-import { db } from '../../firebase'; // Make sure this is the correct path to your Firebase config
+import { db } from '../../firebase';
 
 const MealList = ({ meals, setMeals, onRedo, generatePlan, toggleNoMeal, availableMeals }) => {
-  const daysOfWeek = ['Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   const handleMealSelect = async (selectedMeal, dayIndex) => {
-    const updatedMeals = meals.map((meal, index) => 
+    const updatedMeals = meals.map((meal, index) =>
       index === dayIndex ? { ...meal, meal: selectedMeal } : meal
     );
     setMeals(updatedMeals);
 
-    // Save the selected meal to Firestore
     const day = daysOfWeek[dayIndex];
     const dayDocRef = doc(db, 'days', day);
 
@@ -32,7 +32,7 @@ const MealList = ({ meals, setMeals, onRedo, generatePlan, toggleNoMeal, availab
         <thead>
           <tr>
             <th>Day</th>
-            <th>Meal</th>
+            <th className="mealColumn">Meal</th>
             <th></th>
             <th>No Meal</th>
           </tr>
