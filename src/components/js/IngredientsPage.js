@@ -93,7 +93,7 @@ const IngredientsPage = () => {
               onChange={(e) => handleIngredientEditChange(e, ingredient.id)} 
               onBlur={() => editIngredient(ingredient.id, ingredient.name)} // Save changes on blur
             />
-            <button onClick={() => removeIngredient(ingredient.id)}>Delete</button>
+            <button className="deleteButtonList" onClick={() => removeIngredient(ingredient.id)}>Delete</button>
           </li>
         ))}
       </ul>
