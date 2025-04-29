@@ -18,7 +18,7 @@ const App = () => {
   const [isMealsFetched, setIsMealsFetched] = useState(false);
 
   const daysOfWeek = useMemo(() => [
-    'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+    'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'
   ], []);
 
   // Function to generate a new meal plan

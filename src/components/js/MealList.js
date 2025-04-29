@@ -38,19 +38,35 @@ const MealList = ({ meals, setMeals, onRedo, generatePlan, toggleNoMeal, availab
           </tr>
         </thead>
         <tbody>
-          {daysOfWeek.map((day, index) => (
-            <MealItem
-              key={index}
-              day={day}
-              meal={meals[index]?.meal || 'No Meal Planned'}
-              noMeal={meals[index]?.noMeal || false}
-              onRedo={() => onRedo(index)}
-              onMealSelect={(selectedMeal) => handleMealSelect(selectedMeal, index)}
-              toggleNoMeal={() => toggleNoMeal(index)}
-              checkboxId={`check${index}`}
-              availableMeals={availableMeals}
-            />
-          ))}
+          {daysOfWeek.map((day, index) => {
+            // Get all selected meals except this row’s meal
+            const pickedMeals = meals
+              .map((m, i) => (i !== index ? m.meal : null))
+              .filter((m) => m && m !== 'No Meal Planned');
+
+            // Create a filtered meal list, keeping this row’s selection if needed
+            const allowedMeals = [
+              'No Meal Planned',
+              ...availableMeals.filter(
+                (m) =>
+                  m === meals[index]?.meal || !pickedMeals.includes(m)
+              )
+            ];
+
+            return (
+              <MealItem
+                key={index}
+                day={day}
+                meal={meals[index]?.meal || 'No Meal Planned'}
+                noMeal={meals[index]?.noMeal || false}
+                onRedo={() => onRedo(index)}
+                onMealSelect={(selectedMeal) => handleMealSelect(selectedMeal, index)}
+                toggleNoMeal={() => toggleNoMeal(index)}
+                checkboxId={`check${index}`}
+                availableMeals={allowedMeals}
+              />
+            );
+          })}
         </tbody>
       </table>
     </div>

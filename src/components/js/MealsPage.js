@@ -126,8 +126,8 @@ const MealsPage = () => {
                 onChange={(e) => handleMealEditChange(e, meal.id)}
                 onBlur={() => editMeal(meal.id, meal.meal)}
               />
-              <button onClick={() => removeMeal(meal.id)}>Delete</button>
-              <button onClick={() => toggleDropdown(meal.id)}>
+              <button className="deleteButtonList" onClick={() => removeMeal(meal.id)}>Delete</button>
+              <button className="showButton" onClick={() => toggleDropdown(meal.id)}>
                 {expandedMeals[meal.id] ? 'Hide Ingredients' : 'Show Ingredients'}
               </button>
             </div>
@@ -141,14 +141,14 @@ const MealsPage = () => {
                   placeholder="Add ingredient"
                   onKeyDown={(e) => e.key === 'Enter' && addIngredientToMeal(meal.id)}
                 />
-                <button onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
+                <button className="addIngredientButtonList"onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
 
                 <ul className="ingredient-list">
                   {meal.ingredients &&
                     meal.ingredients.map((ingredient, index) => (
                       <li key={index} className="ingredient-item">
                         {ingredient}
-                        <button onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
+                        <button className="deleteButtonList" onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
                       </li>
                     ))}
                 </ul>

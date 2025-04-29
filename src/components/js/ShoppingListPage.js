@@ -14,19 +14,16 @@ const ShoppingListPage = () => {
         const ingredientsList = ingredientsSnapshot.docs.map(doc => doc.data().name);
 
         // Fetch weekly meal plan from the 'days' collection
-        const daysOfWeek = ['Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
-        const weekMeals = [];
+        const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        
+        const dayDocRefs = daysOfWeek.map(day => doc(db, 'days', day));
+        const dayDocSnaps = await Promise.all(dayDocRefs.map(ref => getDoc(ref)));
 
-        for (const day of daysOfWeek) {
-          const dayDocRef = doc(db, 'days', day);
-          const dayDocSnap = await getDoc(dayDocRef);
-          if (dayDocSnap.exists()) {
-            const dayData = dayDocSnap.data();
-            if (!dayData.noMeal && dayData.meal) {
-              weekMeals.push(dayData.meal);
-            }
-          }
-        }
+        const weekMeals = dayDocSnaps
+          .map((snap, index) => ({ data: snap.data(), day: daysOfWeek[index] }))
+          .filter(({ data }) => data && !data.noMeal && data.meal)
+          .map(({ data }) => data.meal);
+
 
         // Fetch all documents in the 'meals' collection and filter for relevant meals
         const mealsCollection = collection(db, 'meals');
