@@ -106,7 +106,8 @@ const MealsPage = () => {
   return (
     <div className="container">
       <header className="header">
-        <h1>Meals List</h1>
+        <h1>Meals Page</h1>
+        <span className="meal-count">({meals.length} meals)</span>
         <input
           type="text"
           value={newMeal}
@@ -121,7 +122,7 @@ const MealsPage = () => {
         {meals.map((meal) => (
           <li key={meal.id} className="meal-item">
             <div>
-              <input
+              <input class="meal-page-input-textbox"
                 value={meal.meal}
                 onChange={(e) => handleMealEditChange(e, meal.id)}
                 onBlur={() => editMeal(meal.id, meal.meal)}
