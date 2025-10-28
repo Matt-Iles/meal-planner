@@ -17,7 +17,7 @@
   text-align: center;
 }
 
-.header button {
+.headerAddIngredientButton {
   background-color: #749abc;
   color: #fff;
   border: none;
@@ -38,7 +38,8 @@
 }
 
 .ingredientPage-list{
-  padding-top: 5px;
+  padding-top: 2px;
+  padding-left: 10px;
 }
 
 .ingredients-count {
@@ -47,4 +48,61 @@
   margin-left: 10px;
   font-weight: normal;
   margin-bottom: 10px;
+}
+
+.deleteButtonList {
+  margin-left: 10px;
+  margin-top: 2px;
+  margin-right: 5px;
+  padding: 3px 5px;
+  background-color: rgb(253, 87, 87);
+  border: 1px solid rgb(255, 253, 253);
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease-in-out;
+}
+
+.deleteButtonList:hover {
+  background-color: #ffe5e5;
+  border-color: #ff0000;
+  color: rgb(0, 0, 0);
+  background-color: #ff4d4d;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.highlight-duplicate {
+  border: 2px solid red; /* Highlight the input box with a red border */
+  background-color: #ffe5e5; /* Light red background for better visibility */
+}
+
+.input-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Center the input box and warning text */
+  width: 100%; /* Ensure it doesn't shrink */
+}
+
+.warning-text {
+  color: red;
+  font-size: 0.9rem;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.ingredient-input {
+  padding: 5px;
+  font-size: 1rem;
+  margin-top: 5px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  width: 70%; /* Adjust width as needed */
+  box-sizing: border-box;
+}
+
+.highlight-duplicate {
+  border: 2px solid red; /* Highlight the input box with a red border */
+  background-color: #ffe5e5; /* Light red background for better visibility */
 }

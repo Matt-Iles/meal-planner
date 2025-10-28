@@ -71,33 +71,48 @@ const IngredientsPage = () => {
     ).sort((a, b) => a.name.localeCompare(b.name))); // Sort alphabetically on each change
   };
 
+  const isDuplicateIngredient = (name, currentId = null) => {
+    return ingredients.some(ingredient => 
+      ingredient.name.toLowerCase() === name.toLowerCase() && ingredient.id !== currentId
+    );
+  };
+
   return (
     <div className="container-ingredients">
       <header className="header">
         <h1>Ingredients List</h1>
         <span className="ingredients-count">({ingredients.length} ingredients)</span>
+        <div className="input-container">
         <input 
           type="text" 
           value={newIngredient} 
           onChange={(e) => setNewIngredient(e.target.value)} 
+          className={`ingredient-input ${isDuplicateIngredient(newIngredient) ? 'highlight-duplicate' : ''}`} // Add conditional class
           placeholder="Add new ingredient" 
           onKeyDown={(e) => e.key === 'Enter' && addIngredient()} // Handle Enter key press
-        />
-        <button onClick={addIngredient}>Add Ingredient</button>
-      </header>
+        />  
+        {isDuplicateIngredient(newIngredient) && (
+          <span className="warning-text">This ingredient already exists!</span>
+        )}
+        </div>
+        <button className="headerAddIngredientButton" onClick={addIngredient}>Add Ingredient</button>
 
-      <ul className="ingredientPage-list">
+        <ul className="ingredientPage-list">
         {ingredients.map(ingredient => (
           <li key={ingredient.id}>
             <input 
               value={ingredient.name} 
               onChange={(e) => handleIngredientEditChange(e, ingredient.id)} 
               onBlur={() => editIngredient(ingredient.id, ingredient.name)} // Save changes on blur
+              className={`ingredient-input ${isDuplicateIngredient(ingredient.name, ingredient.id) ? 'highlight-duplicate' : ''}`} // Add conditional class
             />
             <button className="deleteButtonList" onClick={() => removeIngredient(ingredient.id)}>Delete</button>
           </li>
         ))}
       </ul>
+      </header>
+
+      
     </div>
   );
 };

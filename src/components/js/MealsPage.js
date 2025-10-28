@@ -118,13 +118,12 @@ const MealsPage = () => {
           placeholder="Add new meal"
           onKeyDown={(e) => e.key === 'Enter' && addMeal()}
         />
-        <button onClick={addMeal}>Add Meal</button>
-      </header>
+        <button className="AddMealHeader" onClick={addMeal}>Add Meal</button>
 
-      <ul className="meal-list">
+        <ul className="meal-list">
         {meals.map((meal) => (
           <li key={meal.id} className="meal-item">
-            <div>
+            <div className="meal-item-header">
               <input class="meal-page-input-textbox"
                 value={meal.meal}
                 onChange={(e) => handleMealEditChange(e, meal.id)}
@@ -150,10 +149,10 @@ const MealsPage = () => {
                 <ul className="ingredient-list">
                   {meal.ingredients &&
                     meal.ingredients.map((ingredient, index) => (
-                      <li key={index} className="ingredient-item">
+                      <ul key={index} className="ingredient-item">
                         {ingredient}
                         <button className="deleteButtonList" onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
-                      </li>
+                      </ul>
                     ))}
                 </ul>
               </div>
@@ -161,6 +160,9 @@ const MealsPage = () => {
           </li>
         ))}
       </ul>
+      </header>
+
+      
     </div>
   );
 };
