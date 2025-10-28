@@ -143,6 +143,11 @@ body {
   resize: none; /* Prevent manual resizing */
 }
 
+.meal-count {
+  font-size: 1rem;
+  color: #6c757d;
+  font-weight: normal;
+}
 
 
 @media (max-width: 600px) {

@@ -107,7 +107,10 @@ const MealsPage = () => {
     <div className="container">
       <header className="header">
         <h1>Meals Page</h1>
-        <span className="meal-count">({meals.length} meals)</span>
+        <div>
+          <span className="meal-count">({meals.length} meals)</span>
+        </div>
+        
         <input
           type="text"
           value={newMeal}

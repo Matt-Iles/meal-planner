@@ -75,6 +75,7 @@ const IngredientsPage = () => {
     <div className="container-ingredients">
       <header className="header">
         <h1>Ingredients List</h1>
+        <span className="ingredients-count">({ingredients.length} ingredients)</span>
         <input 
           type="text" 
           value={newIngredient} 

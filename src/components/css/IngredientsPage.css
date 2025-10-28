@@ -40,3 +40,11 @@
 .ingredientPage-list{
   padding-top: 5px;
 }
+
+.ingredients-count {
+  font-size: 1rem;
+  color: #6c757d;
+  margin-left: 10px;
+  font-weight: normal;
+  margin-bottom: 10px;
+}
