@@ -116,7 +116,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2px; /* Space between meal name and buttons */
-  width: ;
+  width: 100% ;
 }
 
 .showButton,
@@ -141,18 +141,19 @@ body {
 
 .meal-page-input-textbox {
   padding: 8px;
-  font-size: 1rem;
+  font-size: 0.85rem;
   border: 1px solid #ced4da;
   border-radius: 4px;
   box-sizing: border-box;
   min-width: 220px; /* Set a minimum width */
-  max-width: 300px; /* Set a maximum width */
+  max-width: 100%; /* Allow it to take up the full width of the container */
   width: auto; /* Allow the width to adjust based on content */
   height: auto; /* Allow the height to adjust dynamically */
   white-space: pre-wrap; /* Wrap text to the next line */
   overflow-wrap: break-word; /* Break long words if necessary */
-  overflow: hidden; /* Prevent text overflow */
+  overflow: hidden; /* Prevent scrollbars */
   resize: none; /* Prevent manual resizing */
+  line-height: 1.5; /* Adjust line height for better readability */
 }
 
 .meal-count {

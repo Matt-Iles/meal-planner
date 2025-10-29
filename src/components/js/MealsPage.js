@@ -103,6 +103,13 @@ const MealsPage = () => {
     setExpandedMeals(prev => ({ ...prev, [mealId]: !prev[mealId] }));
   };
 
+  const handleInputAutoResize = (e) => {
+    if (e.target) {
+      e.target.style.height = "auto"; // Reset height to auto
+      e.target.style.height = `${e.target.scrollHeight}px`; // Adjust height based on content
+    }
+  };
+
   return (
     <div className="container">
       <header className="header">
@@ -124,10 +131,12 @@ const MealsPage = () => {
         {meals.map((meal) => (
           <li key={meal.id} className="meal-item">
             <div className="meal-item-header">
-              <input class="meal-page-input-textbox"
-                value={meal.meal}
+              <input
+                className="meal-page-input-textbox"
+                value={meal.meal || ''} // Fallback to an empty string
                 onChange={(e) => handleMealEditChange(e, meal.id)}
                 onBlur={() => editMeal(meal.id, meal.meal)}
+                onInput={handleInputAutoResize}
               />
               <button className="deleteButtonList" onClick={() => removeMeal(meal.id)}>Delete</button>
               <button className="showButton" onClick={() => toggleDropdown(meal.id)}>
