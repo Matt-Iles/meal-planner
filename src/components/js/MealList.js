@@ -27,7 +27,7 @@ const MealList = ({ meals, setMeals, onRedo, generatePlan, toggleNoMeal, availab
   return (
     <div className="mealList">
       <h2>Meal List:</h2>
-      <button onClick={() => generatePlan(availableMeals)}>Generate New Meal Plan</button>
+      <button className="NewMealButton" onClick={() => generatePlan(availableMeals)}>Generate New Meal Plan</button>
       <table className="tableMeal">
         <thead>
           <tr>
