@@ -53,7 +53,7 @@ const MealItem = ({
 
   return (
     <tr>
-      <td className="windowListMeal">{day} -</td>
+      <td className="windowListMeal">{day}</td>
       <td className="mealItemColumn">
         <Select
           value={mealOptions.find((opt) => opt.value === meal)}
