@@ -39,11 +39,15 @@
     cursor: pointer;
     position: absolute;
     margin: 0;
+    
+    background-color: #ff4444;
+    border-color: #ff4444;
+    color: white;
   }
   
   .attendance-label input[type="checkbox"]:checked {
-    background-color: #ff4444;
-    border-color: #ff4444;
+    background-color: #13aa3e;
+    border-color: #128432;
     color: white;
   }
   
@@ -52,10 +56,8 @@
     z-index: 1;
     pointer-events: none;
     transition: color 0.2s;
-  }
-  
-  .attendance-label input[type="checkbox"]:checked + span {
     color: white;
   }
+
 
 

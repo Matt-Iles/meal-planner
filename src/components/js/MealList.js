@@ -150,7 +150,7 @@ const MealList = ({ meals, setMeals, onRedo, generatePlan, availableMeals }) => 
             <th>Day</th>
             <th>Meal</th>
             <th></th>
-            <th>Attendance</th>
+            <th>Attendance?</th>
           </tr>
         </thead>
         <tbody>
