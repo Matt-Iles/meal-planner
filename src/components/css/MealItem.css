@@ -2,64 +2,60 @@
     background-color: #749abc;
     color: white;
     border: none;
-    padding: 3px 6px;
+    padding: 3px 2px;
     cursor: pointer;
     border-radius: 4px;
+    align-self: center;
   }
   
   .redoButton:hover {
     background-color: #4c79a0;
   }
   
-  .customCheckbox {
-    display: inline-block;
+  .attendance-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 4px;
+  }
+  
+  .attendance-label {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 30px;
     cursor: pointer;
-    user-select: none; /* Prevent text selection */
-}
-
-.checkBoxEmpty {
-    display: none; /* Hide the default checkbox */
-}
-
-.checkmark {
-    width: 24px; /* Set size for the custom checkbox */
-    height: 24px;
-    border: 2px solid #ddd; /* Border color */
-    display: inline-block;
-    position: relative;
-}
-
-/* Centering the 'X' */
-.checkmark::after,
-.checkmark::before {
-    content: "";
+  }
+  
+  .attendance-label input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 100%;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
     position: absolute;
-    left: 50%; /* Center horizontally */
-    top: 50%; /* Center vertically */
-    width: 12px; /* Width of the 'X' */
-    height: 2px; /* Height of the 'X' */
-    background-color: transparent; /* Default background */
-    transform: translate(-50%, -50%); /* Offset to center */
-}
+    margin: 0;
+  }
+  
+  .attendance-label input[type="checkbox"]:checked {
+    background-color: #ff4444;
+    border-color: #ff4444;
+    color: white;
+  }
+  
+  .attendance-label span {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    transition: color 0.2s;
+  }
+  
+  .attendance-label input[type="checkbox"]:checked + span {
+    color: white;
+  }
 
-/* Rotate for the first line of the 'X' */
-.checkmark::after {
-    transform: translate(-50%, -50%) rotate(45deg);
-}
-
-/* Rotate for the second line of the 'X' */
-.checkmark::before {
-    transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-/* Change styles when the checkbox is checked */
-.checkBoxEmpty:checked + .checkmark {
-    border-color: #e71f09; /* Change border color when checked */
-}
-
-.checkBoxEmpty:checked + .checkmark::after,
-.checkBoxEmpty:checked + .checkmark::before {
-    background-color: #e71f09; /* Change color of the 'X' */
-}
 

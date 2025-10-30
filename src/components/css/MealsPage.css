@@ -56,20 +56,20 @@ body {
   background-color: #0056b3;
 }
 
-.meal-list {
+.mealList {
   overflow-y: auto;
   margin-top: 0px;
   padding-left: 0px;
   width: 99%;
 }
 
-.meal-item {
+.mealItem {
   border-radius: 4px;
   padding: 5px;
   margin-top: 10px;
 }
 
-.ingredient-dropdown {
+.ingredientDropdown {
   margin-top: 10px;
   padding-left: 2px; /* Align to the left */
   padding-right: 2px; /* Align to the left */
@@ -79,13 +79,13 @@ body {
   background-color: #b7cfe995;
 }
 
-.ingredient-dropdown input[type="text"] {
+.ingredientDropdown input[type="text"] {
   width: 100%; /* Make the input box take full width */
   margin-bottom: 8px; /* Add spacing below the input */
   font-size: 0.9rem;
 }
 
-.ingredient-list {
+.ingredientList {
   padding-left: 0; /* Align the list to the left */
   margin-top: 10px;
 }
@@ -112,7 +112,7 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-.meal-item-header{
+.mealItemHeader{
   display: flex;
   align-items: center;
   gap: 2px; /* Space between meal name and buttons */
@@ -139,7 +139,7 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-.meal-page-input-textbox {
+.mealPageInputTextbox {
   padding: 8px;
   font-size: 0.85rem;
   border: 1px solid #ced4da;
@@ -162,7 +162,7 @@ body {
   font-weight: normal;
 }
 
-.ingredient-item{
+.ingredientItem{
   padding: 1px;
   font-size: 1rem;
   display: flex;

@@ -127,12 +127,12 @@ const MealsPage = () => {
         />
         <button className="AddMealHeader" onClick={addMeal}>Add Meal</button>
 
-        <ul className="meal-list">
+        <ul className="mealList">
         {meals.map((meal) => (
-          <li key={meal.id} className="meal-item">
-            <div className="meal-item-header">
+          <li key={meal.id} className="mealItem">
+            <div className="mealItemHeader">
               <input
-                className="meal-page-input-textbox"
+                className="mealPageInputTextbox"
                 value={meal.meal || ''} // Fallback to an empty string
                 onChange={(e) => handleMealEditChange(e, meal.id)}
                 onBlur={() => editMeal(meal.id, meal.meal)}
@@ -145,7 +145,7 @@ const MealsPage = () => {
             </div>
 
             {expandedMeals[meal.id] && (
-              <div className="ingredient-dropdown">
+              <div className="ingredientDropdown">
                 <input
                   type="text"
                   value={newIngredients[meal.id] || ''}
@@ -155,10 +155,10 @@ const MealsPage = () => {
                 />
                 <button className="addIngredientButtonList"onClick={() => addIngredientToMeal(meal.id)}>Add Ingredient</button>
 
-                <ul className="ingredient-list">
+                <ul className="ingredientList">
                   {meal.ingredients &&
                     meal.ingredients.map((ingredient, index) => (
-                      <ul key={index} className="ingredient-item">
+                      <ul key={index} className="ingredientItem">
                         {ingredient}
                         <button className="deleteButtonList" onClick={() => removeIngredientFromMeal(meal.id, ingredient)}>Delete</button>
                       </ul>

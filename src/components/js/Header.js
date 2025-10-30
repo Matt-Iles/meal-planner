@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import '../css/Header.css'; // Create a CSS file for styling
 
@@ -7,10 +6,9 @@ const Header = () => {
     <header className="headerSection">
       <Link to="/"><h1>Meal Planner</h1></Link>
       <nav>
-        <Link to="/Meals">Meals Page</Link>
+        <Link to="/meals">Meals Page</Link>
         <Link to="/ingredients">Ingredients List</Link>
-        <Link to="/Shopping-List">Shopping List Page</Link>
-        
+        <Link to="/shopping-list">Shopping List Page</Link>
       </nav>
     </header>
   );

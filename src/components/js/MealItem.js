@@ -1,17 +1,20 @@
 import React from 'react';
 import Select from 'react-select';
+import { BiRefresh } from 'react-icons/bi'; // Add this import
 import '../css/MealItem.css';
 
 const MealItem = ({
   day,
   meal,
-  noMeal,
   onRedo,
   onMealSelect,
-  toggleNoMeal,
-  checkboxId,
   availableMeals,
-}) => {
+  attendance,
+  onAttendanceChange
+  }) => {
+
+  const people = ['Matt', 'Abbie', 'Mum', 'Dad'];
+
   const mealOptions = [
     { value: 'No Meal Planned', label: 'No Meal Planned' },
     ...availableMeals
@@ -25,13 +28,12 @@ const MealItem = ({
       ...provided,
       minHeight: '40px',
       height: 'auto',
-      whiteSpace: 'normal',
       wordWrap: 'break-word',
       fontSize: '14px',
     }),
     valueContainer: (provided) => ({
       ...provided,
-      padding: '2px 8px',
+      padding: '2px 2px',
     }),
     menu: (provided) => ({
       ...provided,
@@ -52,7 +54,7 @@ const MealItem = ({
   return (
     <tr>
       <td className="windowListMeal">{day} -</td>
-      <td className="mealColumn">
+      <td className="mealItemColumn">
         <Select
           value={mealOptions.find((opt) => opt.value === meal)}
           onChange={(option) => onMealSelect(option.value)}
@@ -64,20 +66,22 @@ const MealItem = ({
       </td>
       <td>
         <button className="redoButton" onClick={onRedo}>
-          Redo
+          <BiRefresh size={20} />
         </button>
       </td>
-      <td>
-        <label className="customCheckbox">
-          <input
-            className="checkBoxEmpty"
-            id={checkboxId}
-            type="checkbox"
-            checked={noMeal}
-            onChange={toggleNoMeal}
-          />
-          <span className="checkmark"></span>
-        </label>
+      <td className="mealItemPersonColumn">
+        <div className="attendance-checkboxes">
+          {people.map(person => (
+            <label key={person} className="attendance-label">
+              <input
+                type="checkbox"
+                checked={!attendance[person]}
+                onChange={() => onAttendanceChange(day, person)}
+              />
+              <span>{person}</span>
+            </label>
+          ))}
+        </div>
       </td>
     </tr>
   );

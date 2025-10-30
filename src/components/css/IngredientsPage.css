@@ -101,8 +101,3 @@
   width: 70%; /* Adjust width as needed */
   box-sizing: border-box;
 }
-
-.highlight-duplicate {
-  border: 2px solid red; /* Highlight the input box with a red border */
-  background-color: #ffe5e5; /* Light red background for better visibility */
-}

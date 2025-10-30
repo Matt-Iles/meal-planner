@@ -13,7 +13,8 @@ import { db } from './firebase';
 import { collection, getDocs, setDoc, doc, getDoc } from 'firebase/firestore';
 
 const App = () => {
-  const [meals, setMeals] = useState(Array(7).fill({ meal: null, noMeal: false }));
+  const [meals, setMeals] = useState(() => Array.from({ length: 7 }, () => ({ meal: null, noMeal: false })));
+
   const [availableMeals, setAvailableMeals] = useState([]);
   const [isMealsFetched, setIsMealsFetched] = useState(false);
 
@@ -103,24 +104,14 @@ const App = () => {
     }
   };
 
-  // Function to toggle "No Meal" state and update Firestore
-  const toggleNoMeal = async (dayIndex) => {
-    const updatedMeals = [...meals];
-    updatedMeals[dayIndex].noMeal = !updatedMeals[dayIndex].noMeal;
-    setMeals(updatedMeals);
-
-    const dayDocRef = doc(db, 'days', daysOfWeek[dayIndex]);
-    await setDoc(dayDocRef, { noMeal: updatedMeals[dayIndex].noMeal }, { merge: true });
-  };
-
   return (
     <Router>
       <div className="App">
         <Header />
         <Routes>
           <Route path="/ingredients" element={<IngredientsPage />} />
-          <Route path="/meals" element={<MealsPage />} />
-          <Route path="/shopping-list" element={<ShoppingListPage meals={meals} />} />
+          <Route path="/Meals" element={<MealsPage />} />
+          <Route path="/Shopping-List" element={<ShoppingListPage meals={meals} />} />
           <Route
             path="/"
             element={
@@ -129,7 +120,6 @@ const App = () => {
                   meals={meals} 
                   onRedo={redoMeal} 
                   generatePlan={generatePlan} 
-                  toggleNoMeal={toggleNoMeal} 
                   availableMeals={availableMeals}
                   setMeals={setMeals}
                 />

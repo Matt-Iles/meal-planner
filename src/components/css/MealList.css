@@ -1,9 +1,6 @@
-/* MealList.css */
-
 .mealList {
   margin: 0px;
-  max-width: 100%;
-  padding-top: 20px;
+  width: 99%;
   padding-left: 2px;
 }
 
@@ -15,17 +12,22 @@
 
 .tableMeal th,
 .tableMeal td {
-  border: 1px solid #ddd;
-  padding: 3px;
+  border-top: 1px solid #ddd;
+  padding: 2px;
   text-align: center;
 }
 
-.tableMeal th.mealColumn,
-.tableMeal td.mealColumn {
-  width: 150px;
-  min-width: 150px;
-  max-width: 150px;
-  white-space: nowrap;
+.mealDayColumn {
+  width: 5%;
+}
+.mealMealColumn {
+  width: 30%;
+}
+.mealRedoColumn {
+  width: 5%;
+}
+.mealPersonColumn {
+  width: 10%;
 }
 
 .tableMeal th {
@@ -42,16 +44,6 @@
   .tableMeal td.mealColumn {
     width: 100px;
   }
-}
-.tableMeal td.mealColumn select {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  font-size: 14px;
-  white-space: normal; /* allow wrapping */
-  height: auto; /* allow height to expand */
-  line-height: 1.2em; /* improve readability */
-  padding: 4px;
 }
 
 .NewMealButton{

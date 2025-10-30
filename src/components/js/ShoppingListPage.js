@@ -11,7 +11,7 @@ const ShoppingListPage = () => {
         // Fetch general ingredients from the ingredients collection
         const ingredientsCollection = collection(db, 'ingredients');
         const ingredientsSnapshot = await getDocs(ingredientsCollection);
-        const ingredientsList = ingredientsSnapshot.docs.map(doc => doc.data().name);
+        const ingredientsList = ingredientsSnapshot.docs.map(d => d.data().name);
 
         // Fetch weekly meal plan from the 'days' collection
         const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -30,8 +30,8 @@ const ShoppingListPage = () => {
         const mealsSnapshot = await getDocs(mealsCollection);
 
         const mealIngredients = [];
-        mealsSnapshot.forEach(doc => {
-          const mealData = doc.data();
+        mealsSnapshot.forEach(mealDoc => {
+          const mealData = mealDoc.data();
           if (weekMeals.includes(mealData.meal) && mealData.ingredients) {
             mealIngredients.push(...mealData.ingredients);
           }
