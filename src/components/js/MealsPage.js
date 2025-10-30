@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PEOPLE } from '../../constants';
 import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc, getDoc } from 'firebase/firestore';
 import '../css/MealsPage.css'
@@ -14,23 +15,57 @@ const MealsPage = () => {
       try {
         const mealsCollection = collection(db, 'meals');
         const mealsSnapshot = await getDocs(mealsCollection);
-        const mealsList = mealsSnapshot.docs
-          .map(doc => ({ id: doc.id, ...doc.data() }))
-          .sort((a, b) => a.meal.localeCompare(b.meal)); // Sort alphabetically
+
+        const mealsList = await Promise.all(
+          mealsSnapshot.docs.map(async (docSnap) => {
+            const data = docSnap.data();
+
+            // Ensure notLikedBy exists in DB; if not, create defaults and write back
+            let mealNotLikedBy = data.notLikedBy;
+            if (!mealNotLikedBy) {
+              mealNotLikedBy = PEOPLE.reduce((acc, person) => {
+                acc[person] = false;
+                return acc;
+              }, {});
+              // write default to firestore (merge so we don't overwrite other fields)
+              await setDoc(doc(db, 'meals', docSnap.id), { notLikedBy: mealNotLikedBy }, { merge: true });
+            }
+
+            return {
+              id: docSnap.id,
+              ...data,
+              notLikedBy: mealNotLikedBy
+            };
+          })
+        );
+
+        // Sort alphabetically by meal name
+        mealsList.sort((a, b) => (a.meal || '').localeCompare(b.meal || ''));
         setMeals(mealsList);
       } catch (error) {
         console.error('Error fetching meals:', error);
       }
     };
-    
+
     fetchMeals();
   }, []);
 
   const addMeal = async () => {
     if (newMeal) {
       try {
-        const docRef = await addDoc(collection(db, 'meals'), { meal: newMeal, ingredients: [] });
-        setMeals([...meals, { id: docRef.id, meal: newMeal, ingredients: [] }]);
+        // create default notLikedBy object
+        const defaultNotLikedBy = PEOPLE.reduce((acc, person) => {
+          acc[person] = false;
+          return acc;
+        }, {});
+
+        const docRef = await addDoc(collection(db, 'meals'), {
+          meal: newMeal,
+          ingredients: [],
+          notLikedBy: defaultNotLikedBy
+        });
+
+        setMeals([...meals, { id: docRef.id, meal: newMeal, ingredients: [], notLikedBy: defaultNotLikedBy }]);
         setNewMeal('');
       } catch (error) {
         console.error('Error adding meal:', error);
@@ -103,10 +138,26 @@ const MealsPage = () => {
     setExpandedMeals(prev => ({ ...prev, [mealId]: !prev[mealId] }));
   };
 
-  const handleInputAutoResize = (e) => {
-    if (e.target) {
-      e.target.style.height = "auto"; // Reset height to auto
-      e.target.style.height = `${e.target.scrollHeight}px`; // Adjust height based on content
+  const handleNotLikedByChange = async (mealId, person) => {
+    try {
+      const meal = meals.find(m => m.id === mealId);
+      const updatedNotLikedBy = {
+        ...meal.notLikedBy,
+        [person]: !meal.notLikedBy[person]
+      };
+
+      // Update Firestore
+      const mealDocRef = doc(db, 'meals', mealId);
+      await setDoc(mealDocRef, { notLikedBy: updatedNotLikedBy }, { merge: true });
+
+      // Update local state
+      setMeals(meals.map(meal => 
+        meal.id === mealId 
+          ? { ...meal, notLikedBy: updatedNotLikedBy }
+          : meal
+      ));
+    } catch (error) {
+      console.error('Error updating not liked by:', error);
     }
   };
 
@@ -136,7 +187,6 @@ const MealsPage = () => {
                 value={meal.meal || ''} // Fallback to an empty string
                 onChange={(e) => handleMealEditChange(e, meal.id)}
                 onBlur={() => editMeal(meal.id, meal.meal)}
-                onInput={handleInputAutoResize}
               />
               <button className="deleteButtonList" onClick={() => removeMeal(meal.id)}>Delete</button>
               <button className="showButton" onClick={() => toggleDropdown(meal.id)}>
@@ -146,6 +196,22 @@ const MealsPage = () => {
 
             {expandedMeals[meal.id] && (
               <div className="ingredientDropdown">
+                <div className="notLikedBy-container">
+                  <h4>Not Liked By:</h4>
+                  <div className="notLikedBy-checkboxes">
+                    {PEOPLE.map(person => (
+                      <label key={person} className="notLikedBy-label">
+                        <input
+                          type="checkbox"
+                          checked={meal.notLikedBy?.[person] || false}
+                          onChange={() => handleNotLikedByChange(meal.id, person)}
+                        />
+                        <span>{person}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
                 <input
                   type="text"
                   value={newIngredients[meal.id] || ''}

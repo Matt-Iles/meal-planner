@@ -73,6 +73,7 @@ body {
   margin-top: 10px;
   padding-left: 2px; /* Align to the left */
   padding-right: 2px; /* Align to the left */
+  padding-bottom: 2px;
   display: flex;
   flex-direction: column; /* Stack input and button vertically */
   align-items: flex-start; /* Align content to the left */
@@ -80,7 +81,7 @@ body {
 }
 
 .ingredientDropdown input[type="text"] {
-  width: 100%; /* Make the input box take full width */
+  width: 99%; /* Make the input box take full width */
   margin-bottom: 8px; /* Add spacing below the input */
   font-size: 0.9rem;
 }
@@ -169,6 +170,73 @@ body {
   gap: 10px; /* Add spacing between text and buttons */
 }
 
+.notLikedBy-container {
+  position: relative;
+  padding: 4px 4px;
+  margin: 5px 0;
+  width: 100%;
+}
+
+.notLikedBy-container h4 {
+  margin: 0 0 1px 0;
+  font-size: 14px;
+  color: #ff0000;
+}
+
+.notLikedBy-checkboxes {
+  display: flex;
+  justify-content: center;      /* center items horizontally */
+  align-items: center;   
+  flex-direction: row;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.notLikedBy-label {
+  position: relative;
+  padding: 4px 4px;
+  background-color: white;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  min-width: 60px;
+  text-align: center;
+}
+
+.notLikedBy-label input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.notLikedBy-label span {
+  color: #666;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.notLikedBy-label:hover {
+  border-color: #ff4444;
+  background-color: #fff0f0;
+}
+
+.notLikedBy-label input[type="checkbox"]:checked + span {
+  color: white;
+}
+
+.notLikedBy-label input[type="checkbox"]:checked ~ * {
+  color: white;
+}
+
+.notLikedBy-label:has(input[type="checkbox"]:checked) {
+  background-color: #ff4444;
+  border-color: #ff3333;
+}
 
 @media (max-width: 600px) {
   .header {

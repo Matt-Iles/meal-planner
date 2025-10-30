@@ -1,27 +1,24 @@
 import React from 'react';
+import { PEOPLE } from '../../constants';
 import Select from 'react-select';
-import { BiRefresh } from 'react-icons/bi'; // Add this import
+import { BiRefresh } from 'react-icons/bi';
 import '../css/MealItem.css';
 
+// Ensure you accept availableMeals as array of strings (we pass names from MealList)
 const MealItem = ({
   day,
   meal,
   onRedo,
   onMealSelect,
-  availableMeals,
+  availableMeals = [],
   attendance,
   onAttendanceChange
-  }) => {
+}) => {
 
-  const people = ['Matt', 'Abbie', 'Mum', 'Dad'];
-
-  const mealOptions = [
-    { value: 'No Meal Planned', label: 'No Meal Planned' },
-    ...availableMeals
-      .slice()
-      .sort((a, b) => a.localeCompare(b))
-      .map((m) => ({ value: m, label: m })),
-  ];  
+  // Build options defensively (availableMeals might be strings)
+  const mealOptions = (availableMeals || []).slice()
+    .map(m => (typeof m === 'string' ? { value: m, label: m } : { value: (m.name || m.meal), label: (m.name || m.meal) }))
+  ;
 
   const customStyles = {
     control: (provided) => ({
@@ -56,27 +53,30 @@ const MealItem = ({
       <td className="windowListMeal">{day}</td>
       <td className="mealItemColumn">
         <Select
-          value={mealOptions.find((opt) => opt.value === meal)}
-          onChange={(option) => onMealSelect(option.value)}
+          value={mealOptions.find((opt) => opt.value === meal) || null}
+          onChange={(option) => onMealSelect(option ? option.value : 'No Meal Planned')}
           options={mealOptions}
           styles={customStyles}
           className="mealSelect"
           classNamePrefix="select"
+          isSearchable
         />
       </td>
       <td>
-        <button className="redoButton" onClick={onRedo}>
+        <button className="redoButton" onClick={onRedo} aria-label={`Redo ${day}`}>
           <BiRefresh size={20} />
         </button>
       </td>
       <td className="mealItemPersonColumn">
         <div className="attendance-checkboxes">
-          {people.map(person => (
+          {PEOPLE.map(person => (
             <label key={person} className="attendance-label">
               <input
                 type="checkbox"
-                checked={!attendance[person]}
-                onChange={() => onAttendanceChange(day, person)}
+                checked={!attendance?.[person]}
+                onChange={() => {
+                  onAttendanceChange(person);
+                }}
               />
               <span>{person}</span>
             </label>

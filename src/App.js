@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Header from './components/js/Header';
@@ -23,26 +23,37 @@ const App = () => {
   ], []);
 
   // Function to generate a new meal plan
-  const generatePlan = useCallback((mealList = availableMeals) => {
-    if (mealList.length === 0) {
-      console.warn('No meals available to generate a plan.');
-      return;
-    }
-    const randomMeals = [];
-    const mealsCopy = [...mealList];
-    for (let i = 0; i < 7; i++) {
-      if (mealsCopy.length === 0) break;
-      const randomIndex = Math.floor(Math.random() * mealsCopy.length);
-      randomMeals.push({ meal: mealsCopy.splice(randomIndex, 1)[0], noMeal: false });
-    }
-    setMeals(randomMeals);
-
-    // Save generated meal plan with 'noMeal' field to Firestore
-    daysOfWeek.forEach(async (day, index) => {
-      const dayDocRef = doc(db, 'days', day);
-      await setDoc(dayDocRef, { meal: randomMeals[index].meal, noMeal: randomMeals[index].noMeal }, { merge: true });
+  // Example generatePlan that accepts allowedMealsByDay (array[7] of arrays of names)
+  const generatePlan = (allowedMealsByDay) => {
+    // simple greedy/random algorithm: try to pick unique meals across the week when possible
+    const picked = new Set();
+    const newMeals = allowedMealsByDay.map((pool, dayIndex) => {
+      // remove already picked non-'No Meal Planned' options first
+      const candidates = pool.filter(m => m !== 'No Meal Planned' && !picked.has(m));
+      let choice;
+      if (candidates.length === 0) {
+        // fallback: allow previously picked or 'No Meal Planned'
+        const fallback = pool.length ? pool : ['No Meal Planned'];
+        choice = fallback[Math.floor(Math.random() * fallback.length)];
+      } else {
+        choice = candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      if (choice && choice !== 'No Meal Planned') picked.add(choice);
+      return { meal: choice || 'No Meal Planned', noMeal: false };
     });
-  }, [availableMeals, daysOfWeek]);
+
+    // update your meals state expecting an array of 7 day objects
+    setMeals(newMeals);
+    // also persist to DB if you store per-day docs (implement per your existing logic)
+    newMeals.forEach(async (m, idx) => {
+      const day = daysOfWeek[idx];
+      try {
+        await setDoc(doc(db, 'days', day), { meal: m.meal }, { merge: true });
+      } catch (err) {
+        console.error('Error saving generated meal:', err);
+      }
+    });
+  };
 
   // Fetch meals and plan data from Firestore
   useEffect(() => {
@@ -81,27 +92,19 @@ const App = () => {
   }, [isMealsFetched, daysOfWeek]);
 
   // Function to redo a meal for a specific day
-  const redoMeal = async (dayIndex) => {
-    try {
-      const remainingMeals = availableMeals.filter(
-        meal => !meals.some(m => m.meal === meal) || meals[dayIndex].meal === meal
-      );
-      if (remainingMeals.length === 0) {
-        alert('No more unique meals available to assign.');
-        return;
-      }
-      const randomIndex = Math.floor(Math.random() * remainingMeals.length);
-      const newMeal = remainingMeals[randomIndex];
-      const updatedMeals = [...meals];
-      updatedMeals[dayIndex] = { meal: newMeal, noMeal: false };
-      setMeals(updatedMeals);
-
-      const dayDocRef = doc(db, 'days', daysOfWeek[dayIndex]);
-      await setDoc(dayDocRef, { meal: newMeal, noMeal: false }, { merge: true });
-      console.log(`Meal for ${daysOfWeek[dayIndex]} redone to "${newMeal}".`);
-    } catch (error) {
-      console.error('Error redoing meal:', error);
-    }
+  // Example onRedo that accepts (dayIndex, allowedMealsForThatDay)
+  const onRedo = (dayIndex, allowedMealsForThatDay) => {
+    const pool = (allowedMealsForThatDay && allowedMealsForThatDay.length) ? allowedMealsForThatDay : ['No Meal Planned', ...availableMeals];
+    // remove current selection if possible
+    const current = meals[dayIndex]?.meal;
+    const candidates = pool.filter(m => m !== current);
+    const pickPool = candidates.length ? candidates : pool;
+    const choice = pickPool[Math.floor(Math.random() * pickPool.length)];
+    const updated = meals.map((m, i) => i === dayIndex ? { ...m, meal: choice } : m);
+    setMeals(updated);
+    // persist
+    const day = daysOfWeek[dayIndex];
+    setDoc(doc(db, 'days', day), { meal: choice }, { merge: true }).catch(console.error);
   };
 
   return (
@@ -118,7 +121,7 @@ const App = () => {
               <div className="container">
                 <MealList
                   meals={meals} 
-                  onRedo={redoMeal} 
+                  onRedo={onRedo} 
                   generatePlan={generatePlan} 
                   availableMeals={availableMeals}
                   setMeals={setMeals}
