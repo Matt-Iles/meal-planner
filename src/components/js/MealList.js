@@ -1,18 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { doc, getDoc, setDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase';
-import { PEOPLE } from '../../constants';
 import MealItem from './MealItem';
 import '../css/MealList.css';
-
-// helper to normalize meal objects to { name, notLikedBy }
-const normalizeMeals = (list) => {
-  return (list || []).map(item => {
-    if (typeof item === 'string') return { name: item, notLikedBy: {} };
-    // handle different shapes
-    return { name: item.meal || item.name || '', notLikedBy: item.notLikedBy || {} };
-  });
-};
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
