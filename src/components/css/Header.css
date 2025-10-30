@@ -34,6 +34,8 @@ nav a {
   color: #333;
   border-radius: 4px;
   transition: background-color 0.3s ease;
+  padding: 6px;
+  border: 1px solid #333;
 }
 
 nav a:hover {
@@ -50,10 +52,5 @@ nav a:hover {
     flex-wrap: nowrap;
     overflow-x: auto; /* Makes the links scroll horizontally on small screens if necessary */
     white-space: nowrap; /* Prevents the links from wrapping */
-  }
-
-  nav a {
-    padding: 6px;
-    border: 1px solid #333;
   }
 }

@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import MealItem from './MealItem';
 import '../css/MealList.css';
 import { doc,getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 
+const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
 const MealList = ({ meals, setMeals, onRedo, generatePlan, availableMeals }) => {
 
-  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
   // Add state for attendance
-  const [attendance, setAttendance] = React.useState(() => {
+  const [attendance, setAttendance] = useState(() => {
     const initial = {};
     daysOfWeek.forEach(day => {
       initial[day] = {
