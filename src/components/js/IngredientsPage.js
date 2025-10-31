@@ -80,7 +80,7 @@ const IngredientsPage = () => {
   return (
     <div className="container-ingredients">
       <header className="header">
-        <h1>Ingredients List</h1>
+        <h1>Shopping List</h1>
         <span className="ingredients-count">({ingredients.length} ingredients)</span>
         <div className="input-container">
         <input 

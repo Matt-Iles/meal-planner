@@ -3,12 +3,14 @@ import { PEOPLE } from '../../constants';
 import { db } from '../../firebase';
 import { collection, getDocs, setDoc, addDoc, deleteDoc, doc, getDoc } from 'firebase/firestore';
 import '../css/MealsPage.css'
+import DeleteConfirmModal from './DeleteConfirmModal';
 
 const MealsPage = () => {
   const [meals, setMeals] = useState([]);
   const [newMeal, setNewMeal] = useState('');
   const [newIngredients, setNewIngredients] = useState({});
   const [expandedMeals, setExpandedMeals] = useState({});
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, mealId: null, mealName: '' });
 
   useEffect(() => {
     const fetchMeals = async () => {
@@ -73,13 +75,28 @@ const MealsPage = () => {
     }
   };
 
+  // Update removeMeal to handle the modal
   const removeMeal = async (id) => {
+    const mealToDelete = meals.find(meal => meal.id === id);
+    setDeleteModal({ 
+      isOpen: true, 
+      mealId: id, 
+      mealName: mealToDelete.meal 
+    });
+  };
+
+  const handleDeleteConfirm = async () => {
     try {
-      await deleteDoc(doc(db, 'meals', id));
-      setMeals(meals.filter(meal => meal.id !== id));
+      await deleteDoc(doc(db, 'meals', deleteModal.mealId));
+      setMeals(meals.filter(meal => meal.id !== deleteModal.mealId));
+      setDeleteModal({ isOpen: false, mealId: null, mealName: '' });
     } catch (error) {
       console.error('Error removing meal:', error);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteModal({ isOpen: false, mealId: null, mealName: '' });
   };
 
   const editMeal = async (id, newName) => {
@@ -237,7 +254,12 @@ const MealsPage = () => {
       </ul>
       </header>
 
-      
+      <DeleteConfirmModal
+        isOpen={deleteModal.isOpen}
+        mealName={deleteModal.mealName}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </div>
   );
 };

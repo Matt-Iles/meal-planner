@@ -7,7 +7,7 @@ const Header = () => {
       <Link to="/"><h1>Meal Planner</h1></Link>
       <nav>
         <Link to="/meals">Meals Page</Link>
-        <Link to="/ingredients">Ingredients List</Link>
+        <Link to="/ingredients">Shopping List</Link>
         <Link to="/shopping-list">Shopping List Page</Link>
       </nav>
     </header>

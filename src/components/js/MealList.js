@@ -175,7 +175,7 @@ const MealList = ({ meals, setMeals, onRedo, generatePlan, availableMeals }) => 
                 meal={meals[index]?.meal || 'No Meal Planned'}
                 onRedo={() => onRedo(index, finalAllowedMeals)}
                 onMealSelect={(selectedMeal) => handleMealSelect(selectedMeal, index)}
-                availableMeals={finalAllowedMeals}
+                availableMeals={finalAllowedMeals.sort()}
                 attendance={attendance[day]}
                 onAttendanceChange={(person) => {
                   console.log('MealList received attendance change:', day, person); // Debug log
