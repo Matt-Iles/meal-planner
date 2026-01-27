@@ -54,7 +54,7 @@ export const db = getFirestore(app);</code></pre>
 
 <h3>Hosting </h3>
 <p>I used Netlify to host.</p>
-<p>So just connect your github to netlify and it's free as of 2024  </p>
+<p>So just connect your github to netlify and it's free as of 2026  </p>
 
   <h3>Running the App</h3>
   <ol>
@@ -65,9 +65,6 @@ export const db = getFirestore(app);</code></pre>
 
   <h2>Usage</h2>
   <p>Navigate to the <strong>Meals Page</strong> to add new meals, edit meal names, and manage ingredients. Use the <strong>Shopping List</strong> page to generate a shopping list for the week based on planned meals and general ingredients.</p>
-
-  <h2>License</h2>
-  <p>This project is licensed under the MIT License.</p>
 
 </body>
 </html>
