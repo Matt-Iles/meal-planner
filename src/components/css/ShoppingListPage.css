@@ -1,0 +1,16 @@
+
+/* Copy button */
+.copyButton {
+  margin-left: auto;
+  background: #749abc  ;
+  color: #fff;
+  border: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px var(--shadow);
+}
+.copyButton:hover { background: #749abc; transform: translateY(-1px); }
+.copyButton:focus { outline: 3px solid rgba(37,99,235,0.18); outline-offset: 2px; }
+

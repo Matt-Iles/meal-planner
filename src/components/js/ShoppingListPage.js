@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { db } from '../../firebase';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
+import '../css/ShoppingListPage.css';
 
 const ShoppingListPage = () => {
   const [shoppingList, setShoppingList] = useState([]);
+  const [copied, setCopied] = useState(false);
+  const copyTimeoutRef = useRef(null);
 
   useEffect(() => {
     const fetchShoppingList = async () => {
@@ -60,9 +63,55 @@ const ShoppingListPage = () => {
     fetchShoppingList();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
+
+  const copyAllToClipboard = async () => {
+    if (!shoppingList || shoppingList.length === 0) return;
+
+    const lines = shoppingList.map(item =>
+      item.count && item.count > 1 ? `${item.name} (${item.count})` : item.name
+    ).join('\n');
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        // Preferred modern API
+        await navigator.clipboard.writeText(lines);
+      } else {
+        // Fallback for older browsers / iOS Safari: use a temporary textarea and execCommand
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        // iOS requires setSelectionRange
+        ta.setSelectionRange(0, ta.value.length);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      setCopied(true);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Copy failed', err);
+    }
+  };
+
   return (
     <div>
-      <h1>Shopping List</h1>
+      <div className="header" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+        
+        <h1 style={{ margin: 0 }}>Shopping List</h1>
+        <button className="copyButton" onClick={copyAllToClipboard} aria-label="Copy shopping list">
+          {copied ? 'Copied!' : 'Copy All'}
+        </button>
+      </div>
       <ul>
         {shoppingList.map((item, index) => (
           <li key={index}>

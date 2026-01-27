@@ -15,10 +15,21 @@ const MealItem = ({
   onAttendanceChange
 }) => {
 
-  // Build options defensively (availableMeals might be strings)
-  const mealOptions = (availableMeals || []).slice()
-    .map(m => (typeof m === 'string' ? { value: m, label: m } : { value: (m.name || m.meal), label: (m.name || m.meal) }))
-  ;
+  // Build options defensively and remove duplicates (ensure single "No Meal Planned")
+  const seen = new Set();
+  const mealOptions = [];
+
+  // always include the "No Meal Planned" option first
+  mealOptions.push({ value: 'No Meal Planned', label: 'No Meal Planned' });
+  seen.add('No Meal Planned');
+
+  (availableMeals || []).forEach(m => {
+    const name = (typeof m === 'string') ? m : (m.name || m.meal || '');
+    if (!name) return;
+    if (seen.has(name)) return; // skip duplicates
+    seen.add(name);
+    mealOptions.push({ value: name, label: name });
+  });
 
   const customStyles = {
     control: (provided) => ({
