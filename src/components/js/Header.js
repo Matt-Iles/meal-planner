@@ -4,7 +4,6 @@ import { signOut } from 'firebase/auth';
 import {
   FaCalendarAlt,
   FaCarrot,
-  FaLeaf,
   FaMoon,
   FaShoppingBasket,
   FaSignOutAlt,
