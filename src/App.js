@@ -10,7 +10,7 @@ import ShoppingListPage from './components/js/ShoppingListPage';
 import './App.css';
 
 import { db } from './firebase';
-import { setDoc, doc, getDoc } from 'firebase/firestore';
+import { setDoc, doc, getDoc, writeBatch } from 'firebase/firestore';
 import { MealsProvider, useMeals } from './context/MealsContext';
 
 function AppContent({ meals, setMeals }) {
@@ -44,14 +44,18 @@ function AppContent({ meals, setMeals }) {
 
     // update your meals state expecting an array of 7 day objects
     setMeals(newMeals);
-    // also persist to DB if you store per-day docs (implement per your existing logic)
-    newMeals.forEach(async (m, idx) => {
-      const day = daysOfWeek[idx];
-      try {
-        await setDoc(doc(db, 'days', day), { meal: m.meal }, { merge: true });
-      } catch (err) {
-        console.error('Error saving generated meal:', err);
-      }
+
+    const batch = writeBatch(db);
+    newMeals.forEach((meal, index) => {
+      batch.set(
+        doc(db, 'days', daysOfWeek[index]),
+        { meal: meal.meal },
+        { merge: true }
+      );
+    });
+
+    batch.commit().catch(error => {
+      console.error('Error saving meal plan:', error);
     });
   };
 

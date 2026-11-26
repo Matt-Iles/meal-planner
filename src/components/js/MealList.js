@@ -49,27 +49,33 @@ const MealList = ({ meals, setMeals, onRedo, generatePlan }) => {
 
   // Load attendance data on component mount
   useEffect(() => {
+    let cancelled = false;
+
     const loadAttendance = async () => {
-      const newAttendance = {};
-      
-      for (const day of daysOfWeek) {
-        const dayDoc = await getDoc(doc(db, 'days', day));
-        if (dayDoc.exists() && dayDoc.data().attendance) {
-          newAttendance[day] = dayDoc.data().attendance;
-        } else {
-          // Set default values if no data exists
-          newAttendance[day] = {
-            Matt: true,
-            Abbie: true,
-            Mum: true,
-            Dad: true
-          };
-        }
+      try {
+        const snapshots = await Promise.all(
+          daysOfWeek.map(day => getDoc(doc(db, 'days', day)))
+        );
+
+        const newAttendance = {};
+        snapshots.forEach((snapshot, index) => {
+          const day = daysOfWeek[index];
+          newAttendance[day] =
+            snapshot.exists() && snapshot.data().attendance
+              ? snapshot.data().attendance
+              : { Matt: true, Abbie: true, Mum: true, Dad: true };
+        });
+
+        if (!cancelled) setAttendance(newAttendance);
+      } catch (error) {
+        console.error('Error loading attendance:', error);
       }
-      setAttendance(newAttendance);
     };
 
     loadAttendance();
+    return () => {
+      cancelled = true;
+    };
   }, []); // Empty dependency array means this runs once on mount
 
   const handleAttendanceChange = async (day, person) => {
