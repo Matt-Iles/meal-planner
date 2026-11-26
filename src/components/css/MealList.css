@@ -2,58 +2,209 @@
   margin: 0px;
   width: 99%;
   padding-left: 2px;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+
+
+.NewMealButton {
+  background-color: var(--color-primary);
+  color: var(--color-card);
+  border: none;
+  padding: 2px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+}
+
+.weeklyTableWrap {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-md);
 }
 
 .tableMeal {
   width: 100%;
-  border-collapse: collapse;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0 var(--space-2);
+  text-align: left;
   margin-top: 10px;
 }
 
-.tableMeal th,
+.tableMeal th {
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+}
+
 .tableMeal td {
-  border-top: 1px solid #ddd;
-  padding: 2px;
-  text-align: center;
+  padding: var(--space-3);
+  background: var(--color-background);
+  color: var(--color-text);
+  vertical-align: middle;
+}
+
+.tableMeal td:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  font-weight: 700;
+}
+
+.tableMeal td:last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .mealDayColumn {
   width: 5%;
+  font-weight: 700;
 }
 .mealMealColumn {
   width: 30%;
 }
 .mealRedoColumn {
   width: 5%;
+  text-align: center;
 }
 .mealPersonColumn {
   width: 10%;
 }
 
-.tableMeal th {
-  background-color: #f2f2f2;
+.mealItemColumn {
+  min-width: 220px;
 }
 
-@media (max-width: 400px) {
+.redoButton {
+  display: grid;
+  margin-inline: auto;
+  place-items: center;
+}
+
+.mealListHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+
+
+.mealListHeader .NewMealButton {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .mealList {
+    width: 100%;
+    padding: var(--space-2);
+  }
+
+  .weeklyTableWrap {
+    overflow-x: hidden;
+  }
+
+  .tableMeal {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-spacing: 0 3px;
+    font-size: 0.7rem;
+  }
+
   .tableMeal th,
   .tableMeal td {
-    font-size: 12px;
+    min-width: 0;
+    padding: 4px 2px;
+    overflow-wrap: anywhere;
   }
 
-  .tableMeal th.mealColumn,
-  .tableMeal td.mealColumn {
-    width: 100px;
+  .tableMeal th {
+    font-size: 0.85rem;
+  }
+
+  .mealDayColumn {
+    width: 11%;
+  }
+
+  .mealMealColumn {
+    width: 38%;
+  }
+
+  .mealRedoColumn {
+    width: 8%;
+  }
+
+  .mealPersonColumn {
+    width: 10.75%;
+  }
+
+  .mealItemColumn {
+    min-width: 0;
+  }
+
+  .mealSelect,
+  .mealSelect .select__control {
+    min-width: 0;
+    width: 100%;
+    font-size: 0.7rem;
+  }
+
+  .mealSelect .select__control {
+    min-height: 34px;
+  }
+
+  .mealSelect .select__value-container {
+    padding: 0 3px;
+  }
+
+  .mealSelect .select__indicators {
+    display: none;
+  }
+
+  .redoButton {
+    width: 26px;
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .attendance-checkboxes {
+    justify-content: center;
+    gap: 0;
+  }
+
+  .attendance-label {
+    width: 100%;
+    min-width: 0;
+    min-height: 28px;
+    font-size: 0.55rem;
+  }
+
+  .attendance-label input[type="checkbox"] {
+    border-radius: 5px;
   }
 }
 
-.NewMealButton{
-    background-color: #749abc;
-    color: #fff;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 4px;
-    cursor: pointer;
+@media (max-width: 420px) {
+  .mealListHeader {
+    gap: var(--space-2);
+  }
+
+  .mealListHeader h2 {
     font-size: 1rem;
-    transition: background-color 0.3s ease;
+  }
+
+  .mealListHeader .NewMealButton {
+    min-height: 40px;
+    padding: var(--space-2);
+    font-size: 0.8rem;
+  }
 }
 

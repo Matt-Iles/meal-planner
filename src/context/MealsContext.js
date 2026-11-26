@@ -1,13 +1,20 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, setDoc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { PEOPLE } from '../constants';
+
+const DAYS_OF_WEEK = [
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+  'Friday', 'Saturday', 'Sunday',
+];
 
 const MealsContext = createContext(null);
 
 export function MealsProvider({ children }) {
   const [meals, setMeals] = useState([]);
   const [loadingMeals, setLoadingMeals] = useState(true);
+  const [dayPlans, setDayPlans] = useState({});
+  const [loadingDayPlans, setLoadingDayPlans] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,13 +49,49 @@ export function MealsProvider({ children }) {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDayPlans() {
+      try {
+        const snapshots = await Promise.all(
+          DAYS_OF_WEEK.map(day => getDoc(doc(db, 'days', day)))
+        );
+
+        const plans = Object.fromEntries(
+          snapshots.map((snapshot, index) => [
+            DAYS_OF_WEEK[index],
+            snapshot.exists() ? snapshot.data() : {},
+          ])
+        );
+
+        if (!cancelled) setDayPlans(plans);
+      } catch (error) {
+        console.error('Error loading weekly plan:', error);
+      } finally {
+        if (!cancelled) setLoadingDayPlans(false);
+      }
+    }
+
+    loadDayPlans();
+    return () => { cancelled = true; };
+  }, []);
+
   const availableMeals = useMemo(
     () => meals.map(meal => meal.meal).filter(Boolean),
     [meals]
   );
 
   return (
-    <MealsContext.Provider value={{ meals, setMeals, availableMeals, loadingMeals }}>
+    <MealsContext.Provider value={{ 
+      meals, 
+      setMeals, 
+      availableMeals, 
+      loadingMeals,
+      dayPlans,
+      setDayPlans,
+      loadingDayPlans,
+    }}>
       {children}
     </MealsContext.Provider>
   );

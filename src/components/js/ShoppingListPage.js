@@ -104,22 +104,34 @@ const ShoppingListPage = () => {
   };
 
   return (
-    <div>
-      <div className="header" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        
-        <h1 className="shoppingListHeading">Shopping List</h1>
-        <button className="copyButton" onClick={copyAllToClipboard} aria-label="Copy shopping list">
+    <main className="shoppingPage">
+      <div className="shoppingListToolbar">
+        <div>
+          <h1 className="shoppingListHeading">Shopping List</h1>
+          <p className="shoppingListDescription">Everything you need for this week.</p>
+        </div>
+        <button
+          className="copyButton"
+          onClick={copyAllToClipboard}
+          aria-label="Copy shopping list"
+        >
           {copied ? 'Copied!' : 'Copy All'}
         </button>
       </div>
-      <ul>
-        {shoppingList.map((item, index) => (
-          <li key={index}>
-            {item.name} {item.count > 1 && `*${item.count}`}
-          </li>
-        ))}
-      </ul>
-    </div>
+
+      {shoppingList.length > 0 ? (
+        <ul className="shoppingListItems">
+          {shoppingList.map((item, index) => (
+            <li key={index} className="shoppingListItem">
+              <span>{item.name}</span>
+              {item.count > 1 && <span className="shoppingItemCount">×{item.count}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="shoppingListEmpty">Your shopping list is empty.</p>
+      )}
+    </main>
   );
 };
 

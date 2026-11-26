@@ -140,9 +140,9 @@ const MealsPage = () => {
   };
 
   return (
-    <div className="container">
-      <header className="header">
-        <h1>Meals Page</h1>
+    <div className="mealsPage">
+      <section className="mealsPageHeader">
+        <h1>Meals &amp; Recipes</h1>
         <div>
           <span className="meal-count">({meals.length} meals)</span>
         </div>
@@ -156,7 +156,7 @@ const MealsPage = () => {
         />
         <button className="AddMealHeader" onClick={addMeal}>Add Meal</button>
 
-        <ul className="mealList">
+        <ul className="mealsPageList">
         {meals.map((meal) => (
           <li key={meal.id} className="mealItem">
             <div className="mealItemHeader">
@@ -213,7 +213,7 @@ const MealsPage = () => {
           </li>
         ))}
       </ul>
-      </header>
+      </section>
 
       <DeleteConfirmModal
         isOpen={deleteModal.isOpen}

@@ -1,11 +1,4 @@
-body {
-  width: 100%;
-  max-width: 600px;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  margin-top: 80px;
-}
+
 
 .container {
   width: 100%;
@@ -42,8 +35,6 @@ body {
 }
 
 .AddMealHeader {
-  background-color: #749abc;
-  color: #fff;
   border: none;
   padding: 5px 10px;
   border-radius: 4px;
@@ -238,11 +229,157 @@ body {
   border-color: #ff3333;
 }
 
+.mealsPage {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.mealsPageHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.mealsPageHeader h1 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.mealsPageHeader > div:has(.meal-count) {
+  color: var(--color-text-muted);
+}
+
+.mealsPageHeader input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.AddMealHeader,
+.addIngredientButtonList,
+.showButton {
+  background: var(--color-primary);
+  color: var(--color-card);
+}
+
+.mealsPageList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mealItem {
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.mealItemHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mealPageInputTextbox {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ingredientDropdown {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.ingredientDropdown > input {
+  width: 100%;
+}
+
+.ingredientList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredientItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+}
+
+.notLikedBy-container h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.notLikedBy-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.notLikedBy-label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.notLikedBy-label:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-secondary);
+}
+
+.deleteButtonList {
+  background: #b5473c;
+  color: #fff;
+}
+
 @media (max-width: 600px) {
   .header {
     margin-top: 10px;
   }
   .container{
     max-width: 380px;
+  }
+
+  .mealsPageHeader {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+
+  .mealsPageHeader h1 {
+    grid-column: auto;
+  }
+
+  .mealsPageHeader input[type="text"] {
+    width: 100%;
+  }
+
+  .mealItemHeader > button {
+    flex: 1 1 auto;
   }
 }

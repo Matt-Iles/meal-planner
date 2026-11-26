@@ -1,25 +1,84 @@
 .container-ingredients {
-  width: 100%;
-  max-width: 600px;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  margin-top: 10px;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
 }
 
 .ingredientsWindow {
   margin: 20px;
 }
 
-.header {
-  font-size: 24px;
+.ingredientsPageHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.ingredientsPageHeader h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.ingredients-count {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  margin-left: 10px;
+  font-weight: normal;
   margin-bottom: 10px;
-  text-align: center;
+}
+
+.input-container {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  position: relative;
+  flex-direction: column;
+  align-items: center; /* Center the input box and warning text */
+  width: 100%; /* Ensure it doesn't shrink */
+}
+
+.ingredient-input {
+  width: 100%;
+  padding: 5px;
+  font-size: 1rem;
+  margin-top: 5px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.ingredientPage-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredientPage-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.ingredientPage-list li .ingredient-input {
+  flex: 1;
+  min-width: 0;
 }
 
 .headerAddIngredientButton {
-  background-color: #749abc;
-  color: #fff;
+  grid-column: 1 / -1;
+  background-color: var(--color-primary);
+  color: var(--color-card);
   border: none;
   padding: 5px 10px;
   border-radius: 4px;
@@ -28,37 +87,15 @@
   transition: background-color 0.3s ease;
 }
 
-.ingredientListStyle {
-  list-style-type: none;
-  padding: 0;
-}
-
-.ingredientListStyle li {
-  padding: 5px 0;
-}
-
-.ingredientPage-list{
-  padding-top: 2px;
-  padding-left: 10px;
-}
-
-.ingredients-count {
-  font-size: 1rem;
-  color: #6c757d;
-  margin-left: 10px;
-  font-weight: normal;
-  margin-bottom: 10px;
-}
-
 .deleteButtonList {
   margin-left: 10px;
   margin-top: 2px;
   margin-right: 5px;
   padding: 3px 5px;
-  background-color: rgb(253, 87, 87);
+  background: #b5473c;
+  color: #fff;
   border: 1px solid rgb(255, 253, 253);
   border-radius: 6px;
-  color: #ffffff;
   cursor: pointer;
   font-weight: bold;
   transition: all 0.2s ease-in-out;
@@ -73,31 +110,29 @@
 }
 
 .highlight-duplicate {
-  border: 2px solid red; /* Highlight the input box with a red border */
-  background-color: #ffe5e5; /* Light red background for better visibility */
-}
-
-.input-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* Center the input box and warning text */
-  width: 100%; /* Ensure it doesn't shrink */
+  border-color: #b5473c !important;
+  background: color-mix(in srgb, #b5473c 8%, var(--color-card)) !important;
 }
 
 .warning-text {
-  color: red;
+  color: #b5473c;
   font-size: 0.9rem;
   margin-top: 5px;
   margin-bottom: 5px;
 }
 
-.ingredient-input {
-  padding: 5px;
-  font-size: 1rem;
-  margin-top: 5px;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  width: 70%; /* Adjust width as needed */
-  box-sizing: border-box;
+@media (max-width: 600px) {
+  .ingredientsPageHeader {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+
+  .ingredientsPageHeader > *,
+  .input-container {
+    grid-column: 1;
+  }
+
+  .ingredientPage-list li {
+    align-items: stretch;
+  }
 }

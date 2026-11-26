@@ -106,12 +106,11 @@ function AppContent({ meals, setMeals }) {
   };
 
   return (
-    <div className="container">
+    <div className="weeklyPage">
       <MealList
-        meals={meals} 
-        onRedo={onRedo} 
-        generatePlan={generatePlan} 
-        availableMeals={availableMeals}
+        meals={meals}
+        onRedo={onRedo}
+        generatePlan={generatePlan}
         setMeals={setMeals}
       />
     </div>

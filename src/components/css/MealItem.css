@@ -1,63 +1,97 @@
 .redoButton {
-    background-color: #749abc;
-    color: white;
-    border: none;
-    padding: 3px 2px;
-    cursor: pointer;
-    border-radius: 4px;
-    align-self: center;
-  }
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.attendance-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.attendance-label {
+  position: relative;
+  display: inline-flex;
+  min-width: 58px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.attendance-label input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgb(212, 84, 84);
+  color:  var(--color-card);
+  cursor: pointer;
+}
+
+.attendance-label input[type="checkbox"]:checked {
   
-  .redoButton:hover {
-    background-color: #4c79a0;
-  }
-  
-  .attendance-checkboxes {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    padding: 4px;
-  }
-  
-  .attendance-label {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 50px;
-    height: 30px;
-    cursor: pointer;
-  }
-  
-  .attendance-label input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    height: 100%;
-    border: 2px solid #ccc;
-    border-radius: 4px;
-    cursor: pointer;
-    position: absolute;
-    margin: 0;
-    
-    background-color: #ff4444;
-    border-color: #ff4444;
-    color: white;
-  }
-  
-  .attendance-label input[type="checkbox"]:checked {
-    background-color: #13aa3e;
-    border-color: #128432;
-    color: white;
-  }
-  
-  .attendance-label span {
-    position: relative;
-    z-index: 1;
-    pointer-events: none;
-    transition: color 0.2s;
-    color: white;
-  }
+  background: var(--color-primary);
+}
+
+.attendance-label span {
+  position: relative;
+  z-index: 1;
+  color: white;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.attendance-label input[type="checkbox"]:checked + span {
+  color: #fff;
+}
+
+.mealSelect .select__control {
+  min-height: 44px;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+.mealSelect .select__control--is-focused {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.mealSelect .select__single-value,
+.mealSelect .select__input-container {
+  color: var(--color-text);
+}
+
+.mealSelect .select__menu {
+  z-index: 20;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+}
+
+.mealSelect .select__option {
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.mealSelect .select__option--is-focused,
+.mealSelect .select__option--is-selected {
+  background: var(--color-secondary);
+  color: var(--color-text);
+}
 
 
 
