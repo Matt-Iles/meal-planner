@@ -1,56 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { PEOPLE } from '../../constants';
 import { db } from '../../firebase';
-import { collection, getDocs, setDoc, addDoc, deleteDoc, doc, getDoc } from 'firebase/firestore';
+import { collection, setDoc, addDoc, deleteDoc, doc, getDoc } from 'firebase/firestore';
 import '../css/MealsPage.css'
 import DeleteConfirmModal from './DeleteConfirmModal';
+import { useMeals } from '../../context/MealsContext';
 
 const MealsPage = () => {
-  const [meals, setMeals] = useState([]);
+  const { meals, setMeals } = useMeals();
   const [newMeal, setNewMeal] = useState('');
   const [newIngredients, setNewIngredients] = useState({});
   const [expandedMeals, setExpandedMeals] = useState({});
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, mealId: null, mealName: '' });
-
-  useEffect(() => {
-    const fetchMeals = async () => {
-      try {
-        const mealsCollection = collection(db, 'meals');
-        const mealsSnapshot = await getDocs(mealsCollection);
-
-        const mealsList = await Promise.all(
-          mealsSnapshot.docs.map(async (docSnap) => {
-            const data = docSnap.data();
-
-            // Ensure notLikedBy exists in DB; if not, create defaults and write back
-            let mealNotLikedBy = data.notLikedBy;
-            if (!mealNotLikedBy) {
-              mealNotLikedBy = PEOPLE.reduce((acc, person) => {
-                acc[person] = false;
-                return acc;
-              }, {});
-              // write default to firestore (merge so we don't overwrite other fields)
-              await setDoc(doc(db, 'meals', docSnap.id), { notLikedBy: mealNotLikedBy }, { merge: true });
-            }
-
-            return {
-              id: docSnap.id,
-              ...data,
-              notLikedBy: mealNotLikedBy
-            };
-          })
-        );
-
-        // Sort alphabetically by meal name
-        mealsList.sort((a, b) => (a.meal || '').localeCompare(b.meal || ''));
-        setMeals(mealsList);
-      } catch (error) {
-        console.error('Error fetching meals:', error);
-      }
-    };
-
-    fetchMeals();
-  }, []);
 
   const addMeal = async () => {
     if (newMeal) {

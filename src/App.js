@@ -10,12 +10,12 @@ import ShoppingListPage from './components/js/ShoppingListPage';
 import './App.css';
 
 import { db } from './firebase';
-import { collection, getDocs, setDoc, doc, getDoc } from 'firebase/firestore';
+import { setDoc, doc, getDoc } from 'firebase/firestore';
+import { MealsProvider, useMeals } from './context/MealsContext';
 
-const App = () => {
-  const [meals, setMeals] = useState(() => Array.from({ length: 7 }, () => ({ meal: null, noMeal: false })));
+function AppContent({ meals, setMeals }) {
+  const { availableMeals } = useMeals();
 
-  const [availableMeals, setAvailableMeals] = useState([]);
   const [isMealsFetched, setIsMealsFetched] = useState(false);
 
   const daysOfWeek = useMemo(() => [
@@ -59,12 +59,6 @@ const App = () => {
   useEffect(() => {
     const fetchMealsAndPlan = async () => {
       try {
-        // Fetch available meals
-        const mealsCollection = collection(db, 'meals');
-        const mealsSnapshot = await getDocs(mealsCollection);
-        const fetchedMeals = mealsSnapshot.docs.map(doc => doc.data().meal);
-        setAvailableMeals(fetchedMeals);
-
         // Fetch meal plan and 'noMeal' status for each day
         const currentMeals = await Promise.all(
           daysOfWeek.map(async (day) => {
@@ -108,30 +102,43 @@ const App = () => {
   };
 
   return (
-    <Router>
-      <div className="App">
-        <Header />
-        <Routes>
-          <Route path="/ingredients" element={<IngredientsPage />} />
-          <Route path="/Meals" element={<MealsPage />} />
-          <Route path="/Shopping-List" element={<ShoppingListPage meals={meals} />} />
-          <Route
-            path="/"
-            element={
-              <div className="container">
-                <MealList
-                  meals={meals} 
-                  onRedo={onRedo} 
-                  generatePlan={generatePlan} 
-                  availableMeals={availableMeals}
-                  setMeals={setMeals}
-                />
-              </div>
-            }
-          />
-        </Routes>
-      </div>
-    </Router>
+    <div className="container">
+      <MealList
+        meals={meals} 
+        onRedo={onRedo} 
+        generatePlan={generatePlan} 
+        availableMeals={availableMeals}
+        setMeals={setMeals}
+      />
+    </div>
+  );
+}
+
+const App = () => {
+  const [meals, setMeals] = useState(() =>
+    Array.from({ length: 7 }, () => ({ meal: null, noMeal: false }))
+  );
+
+  return (
+    <MealsProvider>
+      <Router>
+        <div className="App">
+          <Header />
+          <Routes>
+            <Route path="/ingredients" element={<IngredientsPage />} />
+            <Route path="/Meals" element={<MealsPage />} />
+            <Route
+              path="/Shopping-List"
+              element={<ShoppingListPage meals={meals} />}
+            />
+            <Route
+              path="/"
+              element={<AppContent meals={meals} setMeals={setMeals} />}
+            />
+          </Routes>
+        </div>
+      </Router>
+    </MealsProvider>
   );
 };
 

@@ -1,32 +1,15 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { doc, getDoc, setDoc, collection, getDocs } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import MealItem from './MealItem';
 import '../css/MealList.css';
+import { useMeals } from '../../context/MealsContext';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-const MealList = ({ meals, setMeals, onRedo, generatePlan, availableMeals }) => {
-  const [fullMealData, setFullMealData] = useState([]);
+const MealList = ({ meals, setMeals, onRedo, generatePlan }) => {
+  const { meals: fullMealData } = useMeals();
   
-  // Load full meal data including notLikedBy information
-  useEffect(() => {
-    const loadMealData = async () => {
-      try {
-        const mealsCollection = collection(db, 'meals');
-        const mealsSnapshot = await getDocs(mealsCollection);
-        const mealsData = mealsSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
-        setFullMealData(mealsData);
-      } catch (error) {
-        console.error('Error loading meal data:', error);
-      }
-    };
-    loadMealData();
-  }, []);
-
   // Add state for attendance (keep this here so buildAllowedMealsByDay can use it)
   const [attendance, setAttendance] = useState(() => {
     const initial = {};

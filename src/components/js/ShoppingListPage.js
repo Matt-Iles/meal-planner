@@ -107,7 +107,7 @@ const ShoppingListPage = () => {
     <div>
       <div className="header" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         
-        <h1 style={{ margin: 0 }}>Shopping List</h1>
+        <h1 className="shoppingListHeading">Shopping List</h1>
         <button className="copyButton" onClick={copyAllToClipboard} aria-label="Copy shopping list">
           {copied ? 'Copied!' : 'Copy All'}
         </button>

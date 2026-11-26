@@ -1,11 +1,10 @@
-
 /* Copy button */
 .copyButton {
-  margin-left: auto;
+  margin-right: 8px;
   background: #749abc  ;
   color: #fff;
   border: 0;
-  padding: 8px 12px;
+  padding: 4px 10px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
@@ -14,3 +13,8 @@
 .copyButton:hover { background: #749abc; transform: translateY(-1px); }
 .copyButton:focus { outline: 3px solid rgba(37,99,235,0.18); outline-offset: 2px; }
 
+.shoppingListHeading {
+  width: 100%;
+  margin: 0 0 1rem;
+  text-align: center;
+}
