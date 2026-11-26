@@ -83,7 +83,7 @@ function AppContent({ meals, setMeals }) {
     if (!isMealsFetched) {
       fetchMealsAndPlan();
     }
-  }, [isMealsFetched, daysOfWeek]);
+  }, [isMealsFetched, daysOfWeek, setMeals]);
 
   // Function to redo a meal for a specific day
   // Example onRedo that accepts (dayIndex, allowedMealsForThatDay)
